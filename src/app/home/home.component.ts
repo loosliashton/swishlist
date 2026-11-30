@@ -10,7 +10,7 @@ import {
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { combineLatest, Subscription } from 'rxjs';
+import { combineLatest, firstValueFrom, Subscription } from 'rxjs';
 import { List } from 'src/models/list';
 import { Item } from 'src/models/item';
 import { User } from 'src/models/user';
@@ -19,6 +19,7 @@ import { AddListComponent } from './add-list/add-list.component';
 import { ChangeNameComponent } from './change-name/change-name.component';
 import { FindListComponent } from './find-list/find-list.component';
 import { GiftSwapComponent } from './gift-swap/gift-swap.component';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { RecentListsModalComponent } from '../list/item/recent-lists-modal/recent-lists-modal.component';
 import { RecentListsModalFunctionality } from '../list/item/recent-lists-modal/recent-lists-modal-functionality.enum';
 
@@ -280,7 +281,10 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   openHelp() {
     if (!this.helpDialog) return;
-    this.dialog.open(this.helpDialog);
+    this.dialog.open(this.helpDialog, {
+      width: '440px',
+      maxWidth: '92vw',
+    });
   }
 
   openFindList() {
@@ -472,12 +476,29 @@ export class HomeComponent implements OnInit, OnDestroy {
     await this.firebase.signOutUser();
   }
 
+  private async confirmAction(
+    title: string,
+    message: string,
+    icon: string,
+    confirmLabel: string,
+    confirmColor: 'primary' | 'warn' = 'primary',
+  ): Promise<boolean> {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: { title, message, icon, confirmLabel, confirmColor },
+      width: '400px',
+      maxWidth: '92vw',
+    });
+    return !!(await firstValueFrom(dialogRef.afterClosed()));
+  }
+
   addList(): void {
     if (!this.currentUser) return;
     const dialogRef = this.dialog.open(AddListComponent, {
       data: {
         user: this.currentUser,
       },
+      width: '440px',
+      maxWidth: '92vw',
     });
 
     dialogRef.afterClosed().subscribe(async (result) => {
@@ -490,7 +511,14 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   async deleteMyList(list: List, event: MouseEvent) {
     if (!this.currentUser) return;
-    if (!confirm('Are you sure you want to delete this list?')) return;
+    const confirmed = await this.confirmAction(
+      'Delete List?',
+      `Are you sure you want to delete "${list.name}"?`,
+      'fa-trash-can',
+      'Delete',
+      'warn',
+    );
+    if (!confirmed) return;
     await this.firebase.deleteList(this.currentUser, list);
     if (list.id) {
       await this.firebase.removeRecentList(list.id);
@@ -504,7 +532,13 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   async unsaveList(list: List, event: MouseEvent) {
     if (!this.currentUser) return;
-    if (!confirm('Are you sure you want to unsave this list?')) return;
+    const confirmed = await this.confirmAction(
+      'Unsave List?',
+      `Remove "${list.name}" from your Saved Lists?`,
+      'fa-bookmark',
+      'Remove',
+    );
+    if (!confirmed) return;
     await this.firebase.removeFromSavedLists(this.currentUser, list);
     const refreshed = await this.firebase.refreshCurrentUser();
     await this.loadUserLists(refreshed);
@@ -517,6 +551,8 @@ export class HomeComponent implements OnInit, OnDestroy {
         id: this.currentUser.id,
         name: this.currentUser.name,
       },
+      width: '440px',
+      maxWidth: '92vw',
     });
 
     dialogRef.afterClosed().subscribe(async (result) => {
@@ -528,8 +564,14 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
   }
 
-  removeList(list: List, event: MouseEvent) {
-    if (!confirm('Remove from recent lists?')) return;
+  async removeList(list: List, event: MouseEvent) {
+    const confirmed = await this.confirmAction(
+      'Remove Recent List?',
+      `Remove "${list.name}" from Recent Lists?`,
+      'fa-clock-rotate-left',
+      'Remove',
+    );
+    if (!confirmed) return;
     this.recentListItems = this.recentListItems.filter(
       (item) => item.list.id !== list.id,
     );

@@ -42,8 +42,19 @@
   flex-direction: row;
   color: gray;
   align-items: center;
+  gap: 6px;
   font-size: 15px;
   white-space: nowrap;
+}
+
+.list-type-icon {
+  margin-right: 6px;
+}
+
+.delete-list-btn {
+  width: 32px;
+  height: 32px;
+  color: inherit;
 }
 
 .list-desc {

@@ -1,6 +1,11 @@
-<h2 mat-dialog-title>Add List</h2>
-<mat-dialog-content>
-  <mat-form-field style="width: 100%">
+<h2 mat-dialog-title>
+  <span class="dialog-title-inner">
+    <i class="fa-solid fa-plus"></i>
+    <span>Add List</span>
+  </span>
+</h2>
+<mat-dialog-content class="dialog-content">
+  <mat-form-field class="dialog-field">
     <mat-label>List Name</mat-label>
     <input matInput placeholder="Enter a name..." #listName />
   </mat-form-field>
@@ -49,17 +54,23 @@
     </div>
   </div>
 </mat-dialog-content>
-<mat-dialog-actions>
-  <button mat-button mat-dialog-close>Cancel</button>
-  @if (!loading) {
-    <button mat-button (click)="addList(listName.value)">Add</button>
-  } @else {
-    <button mat-button>
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button mat-button mat-dialog-close type="button">Cancel</button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    [disabled]="loading"
+    (click)="addList(listName.value)"
+  >
+    @if (loading) {
       <mat-progress-spinner
         mode="indeterminate"
         diameter="20"
         [strokeWidth]="2"
       ></mat-progress-spinner>
-    </button>
-  }
+    } @else {
+      <span>Add</span>
+    }
+  </button>
 </mat-dialog-actions>

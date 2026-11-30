@@ -47,8 +47,8 @@
       <div class="header">
         <button
           type="button"
-          class="header-menu-btn"
-          [class.white-menu-btn]="theme === 'christmas' || theme === 'fall'"
+          class="swish-icon-btn header-menu-btn"
+          [class.swish-icon-btn--light]="theme === 'christmas' || theme === 'fall'"
           aria-label="Menu"
           [matMenuTriggerFor]="homeMenu"
         >
@@ -57,30 +57,30 @@
         <mat-menu #homeMenu="matMenu" xPosition="before">
           @if (currentUser) {
             <button type="button" mat-menu-item (click)="changeName()">
-              <i class="fa-solid fa-pen home-menu-icon"></i>
+              <i class="fa-solid fa-pen swish-menu-icon"></i>
               <span>Change display name</span>
             </button>
             <button type="button" mat-menu-item (click)="signOut()">
-              <i class="fa-solid fa-right-from-bracket home-menu-icon"></i>
+              <i class="fa-solid fa-right-from-bracket swish-menu-icon"></i>
               <span>Sign out</span>
             </button>
-            <div class="menu-divider"></div>
+            <div class="swish-menu-divider"></div>
           }
           <button type="button" mat-menu-item (click)="openGiftSwap()">
-            <i class="fa-solid fa-shuffle home-menu-icon"></i>
+            <i class="fa-solid fa-shuffle swish-menu-icon"></i>
             <span>Gift Swap</span>
           </button>
-          <div class="menu-divider"></div>
+          <div class="swish-menu-divider"></div>
           <button type="button" mat-menu-item (click)="openHelp()">
-            <i class="fa-solid fa-circle-question home-menu-icon"></i>
+            <i class="fa-solid fa-circle-question swish-menu-icon"></i>
             <span>Help</span>
           </button>
           <a mat-menu-item routerLink="/about">
-            <i class="fa-solid fa-circle-info home-menu-icon"></i>
+            <i class="fa-solid fa-circle-info swish-menu-icon"></i>
             <span>About</span>
           </a>
           <a mat-menu-item routerLink="/privacy">
-            <i class="fa-solid fa-shield-halved home-menu-icon"></i>
+            <i class="fa-solid fa-shield-halved swish-menu-icon"></i>
             <span>Privacy Policy</span>
           </a>
         </mat-menu>
@@ -136,7 +136,7 @@
           <div class="center auth-actions">
             <button
               type="button"
-              class="auth-btn blue-clickable"
+              class="swish-pill-btn swish-pill-btn--lg blue-clickable"
               [ngClass]="{
                 christmas: theme === 'christmas',
                 fall: theme === 'fall',
@@ -152,7 +152,7 @@
             <div class="quick-actions-row center">
               <button
                 type="button"
-                class="quick-action-btn blue-clickable"
+                class="swish-pill-btn blue-clickable"
                 [ngClass]="{
                   christmas: theme === 'christmas',
                   fall: theme === 'fall',
@@ -252,7 +252,7 @@
             </h3>
             <button
               type="button"
-              class="column-action-btn blue-clickable"
+              class="swish-pill-btn swish-pill-btn--sm blue-clickable"
               [ngClass]="{
                 christmas: theme === 'christmas',
                 fall: theme === 'fall',
@@ -312,7 +312,7 @@
             </h3>
             <button
               type="button"
-              class="column-action-btn blue-clickable"
+              class="swish-pill-btn swish-pill-btn--sm blue-clickable"
               [ngClass]="{
                 christmas: theme === 'christmas',
                 fall: theme === 'fall',
@@ -440,8 +440,13 @@
 </div>
 
 <ng-template #helpDialog>
-  <h2 mat-dialog-title>Help</h2>
-  <mat-dialog-content>
+  <h2 mat-dialog-title>
+    <span class="dialog-title-inner">
+      <i class="fa-solid fa-circle-question"></i>
+      <span>Help</span>
+    </span>
+  </h2>
+  <mat-dialog-content class="dialog-content">
     <p class="help-dialog-text">
       Questions or issues? Email
       <a href="mailto:ashton@swishlist.cc" class="footer-link"
@@ -449,7 +454,7 @@
       >
     </p>
   </mat-dialog-content>
-  <mat-dialog-actions align="end">
-    <button mat-button mat-dialog-close>Close</button>
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button mat-button mat-dialog-close type="button">Close</button>
   </mat-dialog-actions>
 </ng-template>

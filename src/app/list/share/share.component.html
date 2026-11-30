@@ -1,6 +1,11 @@
 <div>
-  <h2 mat-dialog-title>Share List</h2>
-  <mat-dialog-content>
+  <h2 mat-dialog-title>
+    <span class="dialog-title-inner">
+      <i class="fa-solid fa-share"></i>
+      <span>Share List</span>
+    </span>
+  </h2>
+  <mat-dialog-content class="dialog-content">
     <div class="form-field-container">
       @if (loading) {
         <div class="loading center pad-top">
@@ -8,7 +13,7 @@
         </div>
       }
       @if (!loading) {
-        <mat-form-field class="share-url-field" subscriptSizing="dynamic">
+        <mat-form-field class="dialog-field" subscriptSizing="dynamic">
           <mat-label>Share link</mat-label>
           <input matInput readonly autofocus [value]="shareUrl" />
           <button
@@ -25,7 +30,7 @@
     </div>
 
     @if (isOwner) {
-      <div class="discovery-card">
+      <div class="dialog-card discovery-card">
         <div class="discovery-text">
           <div class="discovery-title">Findable by email</div>
           <div class="discovery-desc">
@@ -42,18 +47,17 @@
       </div>
     }
   </mat-dialog-content>
-  <mat-dialog-actions align="end">
+  <mat-dialog-actions align="end" class="dialog-actions">
     <button mat-button mat-dialog-close type="button">Close</button>
     @if (canNativeShare) {
       <button
         mat-flat-button
         color="primary"
         type="button"
-        class="share-btn"
         [disabled]="loading || !shareUrl"
         (click)="shareLink()"
       >
-        <i class="fa-solid fa-share-nodes"></i>
+        <i class="fa-solid fa-share-nodes dialog-btn-icon"></i>
         <span>Share</span>
       </button>
     }

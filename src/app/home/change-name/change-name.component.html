@@ -1,15 +1,25 @@
 <div>
-  <h2 mat-dialog-title>Change Name</h2>
-  <mat-dialog-content>
-    <div class="form-field-container">
-      <mat-form-field>
-        <mat-label>New Name</mat-label>
-        <input matInput placeholder="Enter a name..." #name [value]="nameInput" />
-      </mat-form-field>
-    </div>
+  <h2 mat-dialog-title>
+    <span class="dialog-title-inner">
+      <i class="fa-solid fa-pen"></i>
+      <span>Change Name</span>
+    </span>
+  </h2>
+  <mat-dialog-content class="dialog-content">
+    <mat-form-field class="dialog-field">
+      <mat-label>New Name</mat-label>
+      <input matInput placeholder="Enter a name..." #name [value]="nameInput" />
+    </mat-form-field>
   </mat-dialog-content>
-  <mat-dialog-actions>
-    <button mat-button mat-dialog-close>Cancel</button>
-    <button mat-button (click)="changeName(name.value)">Save</button>
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button mat-button mat-dialog-close type="button">Cancel</button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="changeName(name.value)"
+    >
+      Save
+    </button>
   </mat-dialog-actions>
 </div>

@@ -33,13 +33,13 @@
 }
 
 .type-option.selected {
-  border-color: #6200ea;
-  background: rgb(237, 235, 255);
+  border-color: var(--brand-primary);
+  background: var(--brand-surface);
 }
 
 .type-option i {
   font-size: 18px;
-  color: #6200ea;
+  color: var(--brand-primary);
   width: 20px;
   text-align: center;
 }

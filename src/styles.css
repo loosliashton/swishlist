@@ -1,10 +1,70 @@
-/* You can add global styles to this file, and also import other style files */
-@import "bootstrap/dist/css/bootstrap.css";
+/* Global styles & design tokens */
 @import "@fortawesome/fontawesome-free/css/all.css";
 @import "@angular/material/prebuilt-themes/indigo-pink.css";
 
+:root {
+  --brand-primary: #6200ea;
+  --brand-primary-dark: #3f0099;
+  --brand-primary-mid: #4a00b8;
+  --brand-surface: rgb(237, 235, 255);
+  --brand-surface-hover: rgb(228, 224, 255);
+  --brand-surface-soft: #f7f6ff;
+  --brand-border: #e6e3ff;
+  --text-primary: #222;
+  --text-secondary: #555;
+  --text-muted: #777;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: calc(1.375rem + 1.5vw);
+}
+
+h3 {
+  font-size: calc(1.3rem + 0.6vw);
+}
+
+h4 {
+  font-size: calc(1.275rem + 0.3vw);
+}
+
+@media (min-width: 1200px) {
+  h1 {
+    font-size: 2.5rem;
+  }
+  h3 {
+    font-size: 1.75rem;
+  }
+  h4 {
+    font-size: 1.5rem;
+  }
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
 button {
   border: none;
+  font-family: inherit;
 }
 
 .center {
@@ -15,8 +75,8 @@ button {
 
 .page-center {
   display: flex;
-  justify-content: center; /* Center horizontally */
-  align-items: center; /* Center vertically */
+  justify-content: center;
+  align-items: center;
   position: absolute;
   top: 0;
   left: 0;
@@ -30,7 +90,7 @@ button {
 
 .spinner {
   border: 4px solid rgba(0, 0, 0, 0.1);
-  border-left-color: #138496;
+  border-left-color: var(--brand-primary);
   border-radius: 50%;
   width: 50px;
   height: 50px;
@@ -50,6 +110,7 @@ html,
 body {
   height: 100%;
 }
+
 body {
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
@@ -73,12 +134,12 @@ body.fall-theme {
 }
 
 .blue-clickable {
-  background-color: rgb(237, 235, 255);
+  background-color: var(--brand-surface);
   transition: background-color 0.2s ease;
 }
 
 .blue-clickable:hover {
-  background-color: rgb(231, 230, 255);
+  background-color: var(--brand-surface-hover);
 }
 
 .fall {
@@ -104,4 +165,147 @@ body.fall-theme {
 
 .christmas .accent {
   color: #131313 !important;
+}
+
+/* Shared Dialog Utilities */
+.dialog-title-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dialog-title-inner i {
+  color: var(--brand-primary);
+}
+
+.dialog-content {
+  padding-top: 4px !important;
+  box-sizing: border-box;
+}
+
+.dialog-subtitle {
+  margin: 0 0 16px 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.dialog-field {
+  width: 100%;
+}
+
+.dialog-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background-color: var(--brand-surface-soft);
+  border: 1px solid var(--brand-border);
+}
+
+.dialog-empty-state {
+  padding: 18px 14px;
+  text-align: center;
+  border: 1px dashed #d0d0d0;
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.dialog-actions {
+  padding: 8px 24px 18px !important;
+  gap: 8px;
+}
+
+.dialog-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 0 !important;
+}
+
+.dialog-btn-icon {
+  margin-right: 6px;
+}
+
+/* Shared Pill & Icon Buttons */
+.swish-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.swish-pill-btn--lg {
+  gap: 10px;
+  padding: 12px 24px;
+  font-size: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.swish-pill-btn--sm {
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+.swish-pill-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.swish-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #666;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.swish-icon-btn:hover {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: var(--text-primary);
+}
+
+.swish-icon-btn--light {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.swish-icon-btn--light:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: white;
+}
+
+/* Shared Menu Helpers */
+.swish-menu-icon {
+  width: 18px;
+  margin-right: 10px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.swish-menu-divider {
+  height: 1px;
+  background-color: #ececec;
+  margin: 6px 0;
 }
