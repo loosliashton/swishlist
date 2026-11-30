@@ -96,4 +96,25 @@ describe('ShareComponent', () => {
     expect(firebaseSpy.updateListSearchable).not.toHaveBeenCalled();
     expect(component.searchable).toBeFalse();
   });
+
+  it('should default searchable to true for legacy gift lists and false for general lists', () => {
+    const legacyGift = new ShareComponent(
+      { list: { id: 'g1', name: 'Birthday', creatorID: 'u1' }, isOwner: true },
+      firebaseSpy,
+      clipboardSpy,
+      snackbarSpy,
+    );
+    expect(legacyGift.searchable).toBeTrue();
+
+    const legacyGeneral = new ShareComponent(
+      {
+        list: { id: 'gen1', name: 'Groceries', type: 'general', creatorID: 'u1' },
+        isOwner: true,
+      },
+      firebaseSpy,
+      clipboardSpy,
+      snackbarSpy,
+    );
+    expect(legacyGeneral.searchable).toBeFalse();
+  });
 });

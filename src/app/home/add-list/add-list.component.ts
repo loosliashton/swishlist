@@ -15,7 +15,8 @@ export class AddListComponent {
   user: User;
   loading: boolean = false;
   listType: ListType = 'gift';
-  searchable: boolean = false;
+  searchable: boolean = true;
+  private searchableTouched: boolean = false;
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: any,
@@ -24,6 +25,18 @@ export class AddListComponent {
     private snackbar: MatSnackBar,
   ) {
     this.user = data.user;
+  }
+
+  selectListType(type: ListType) {
+    this.listType = type;
+    if (!this.searchableTouched) {
+      this.searchable = type === 'gift';
+    }
+  }
+
+  onSearchableChange(checked: boolean) {
+    this.searchable = checked;
+    this.searchableTouched = true;
   }
 
   async addList(listName: string) {

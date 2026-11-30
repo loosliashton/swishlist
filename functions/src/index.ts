@@ -209,8 +209,15 @@ exports.searchListsByEmail = functions.https.onCall(
         ? userData.name.trim()
         : 'Swishlist User';
 
+    const isListSearchable = (listData: any): boolean => {
+      if (typeof listData?.searchable === 'boolean') {
+        return listData.searchable;
+      }
+      return (listData?.type ?? 'gift') === 'gift';
+    };
+
     const lists = listDocs
-      .filter((doc) => doc.exists && doc.data()?.searchable === true)
+      .filter((doc) => doc.exists && isListSearchable(doc.data()))
       .map((doc) => {
         const listData = doc.data();
         return {

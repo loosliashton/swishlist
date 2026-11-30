@@ -12,7 +12,7 @@
         type="button"
         class="type-option"
         [class.selected]="listType === 'gift'"
-        (click)="listType = 'gift'"
+        (click)="selectListType('gift')"
       >
         <i class="fa-solid fa-gift"></i>
         <div class="type-text">
@@ -24,7 +24,7 @@
         type="button"
         class="type-option"
         [class.selected]="listType === 'general'"
-        (click)="listType = 'general'"
+        (click)="selectListType('general')"
       >
         <i class="fa-solid fa-list-ul"></i>
         <div class="type-text">
@@ -36,11 +36,16 @@
   </div>
 
   <div class="privacy-option">
-    <mat-checkbox [(ngModel)]="searchable" color="primary">
+    <mat-checkbox
+      [checked]="searchable"
+      (change)="onSearchableChange($event.checked)"
+      color="primary"
+    >
       Allow finding by my email
     </mat-checkbox>
     <div class="privacy-hint">
-      Off by default (link-only). You can change this anytime in Share settings.
+      On by default for gift lists, off for general lists. You can change this
+      anytime in Share settings.
     </div>
   </div>
 </mat-dialog-content>

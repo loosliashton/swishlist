@@ -379,7 +379,7 @@ export class FirebaseService {
     user: User,
     listName: string,
     type: ListType = 'gift',
-    searchable: boolean = false,
+    searchable: boolean = type === 'gift',
   ): Promise<void> {
     let newList: List = {
       name: listName,

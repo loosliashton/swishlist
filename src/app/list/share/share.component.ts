@@ -27,7 +27,10 @@ export class ShareComponent {
   ) {
     this.list = data.list;
     this.isOwner = !!data.isOwner;
-    this.searchable = !!this.list?.searchable;
+    this.searchable =
+      typeof this.list?.searchable === 'boolean'
+        ? this.list.searchable
+        : (this.list?.type ?? 'gift') === 'gift';
   }
 
   ngOnInit() {
