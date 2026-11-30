@@ -75,4 +75,31 @@ describe('StorageService', () => {
     service.clearSpoilerChoices();
     expect(service.getSpoilerChoices()).toEqual({});
   });
+
+  it('should default theme preference to auto when unset', () => {
+    expect(service.getThemePreference()).toBe('auto');
+  });
+
+  it('should persist explicit theme preferences and clear storage for auto', () => {
+    service.setThemePreference('default');
+    expect(localStorage.getItem('themePreference')).toBe('default');
+    expect(service.getThemePreference()).toBe('default');
+
+    service.setThemePreference('fall');
+    expect(localStorage.getItem('themePreference')).toBe('fall');
+    expect(service.getThemePreference()).toBe('fall');
+
+    service.setThemePreference('christmas');
+    expect(localStorage.getItem('themePreference')).toBe('christmas');
+    expect(service.getThemePreference()).toBe('christmas');
+
+    service.setThemePreference('auto');
+    expect(localStorage.getItem('themePreference')).toBeNull();
+    expect(service.getThemePreference()).toBe('auto');
+  });
+
+  it('should fall back to auto for unrecognized theme preferences', () => {
+    localStorage.setItem('themePreference', 'neon');
+    expect(service.getThemePreference()).toBe('auto');
+  });
 });

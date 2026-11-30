@@ -15,6 +15,7 @@ import { List } from 'src/models/list';
 import { Item } from 'src/models/item';
 import { User } from 'src/models/user';
 import { FirebaseService } from 'src/services/firebase.service';
+import { StorageService, ThemePreference } from 'src/services/storage.service';
 import { AddListComponent } from './add-list/add-list.component';
 import { ChangeNameComponent } from './change-name/change-name.component';
 import { FindListComponent } from './find-list/find-list.component';
@@ -47,6 +48,17 @@ export class HomeComponent implements OnInit, OnDestroy {
   @ViewChild('helpDialog') helpDialog?: TemplateRef<unknown>;
 
   theme: string = '';
+  themePreference: ThemePreference = 'auto';
+  readonly themeOptions: {
+    value: ThemePreference;
+    label: string;
+    icon: string;
+  }[] = [
+    { value: 'auto', label: 'Auto (Seasonal)', icon: 'fa-calendar-days' },
+    { value: 'default', label: 'Default', icon: 'fa-sun' },
+    { value: 'fall', label: 'Fall', icon: 'fa-leaf' },
+    { value: 'christmas', label: 'Christmas', icon: 'fa-snowflake' },
+  ];
   activeTab: HomeTab = 'my';
   tabProgress: number = 0;
   myLists: List[] = [];
@@ -73,18 +85,12 @@ export class HomeComponent implements OnInit, OnDestroy {
     private snackbar: MatSnackBar,
     private dialog: MatDialog,
     private cdr: ChangeDetectorRef,
+    private storageService: StorageService,
   ) {}
 
   async ngOnInit() {
-    const currentDate = new Date();
-    const currentMonth = currentDate.getMonth() + 1;
-
-    if (currentMonth === 12) {
-      this.theme = 'christmas';
-    } else if (currentMonth === 11) {
-      this.theme = 'fall';
-    }
-
+    this.themePreference = this.storageService.getThemePreference();
+    this.theme = this.resolveTheme(this.themePreference);
     this.applyDocumentTheme(this.theme);
 
     const savedTab = this.loadSavedTab();
@@ -164,6 +170,21 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
 
+  resolveTheme(preference: ThemePreference, date: Date = new Date()): string {
+    if (preference === 'auto') {
+      const month = date.getMonth() + 1;
+      return month === 12 ? 'christmas' : month === 11 ? 'fall' : '';
+    }
+    return preference === 'default' ? '' : preference;
+  }
+
+  selectTheme(preference: ThemePreference) {
+    this.themePreference = preference;
+    this.storageService.setThemePreference(preference);
+    this.theme = this.resolveTheme(preference);
+    this.applyDocumentTheme(this.theme);
+  }
+
   private applyDocumentTheme(theme: string) {
     const classes = ['christmas-theme', 'fall-theme'];
     document.documentElement.classList.remove(...classes);
@@ -181,7 +202,9 @@ export class HomeComponent implements OnInit, OnDestroy {
       }
       meta.setAttribute(
         'content',
-        theme === 'christmas' ? '#180036' : '#2e1a0f',
+        getComputedStyle(document.documentElement)
+          .getPropertyValue('--theme-bg')
+          .trim() || (theme === 'christmas' ? '#180036' : '#2e1a0f'),
       );
     } else if (meta) {
       meta.remove();

@@ -1,11 +1,14 @@
 import { Injectable } from '@angular/core';
 
+export type ThemePreference = 'auto' | 'default' | 'fall' | 'christmas';
+
 @Injectable({
   providedIn: 'root',
 })
 export class StorageService {
   private readonly RECENT_LISTS_KEY = 'recentLists';
   private readonly SPOILER_CHOICES_KEY = 'spoilerChoices';
+  private readonly THEME_PREFERENCE_KEY = 'themePreference';
 
   constructor() {}
 
@@ -89,5 +92,29 @@ export class StorageService {
   getSpoilerChoice(id: string): boolean | undefined {
     const choices = this.getSpoilerChoices();
     return choices[id];
+  }
+
+  getThemePreference(): ThemePreference {
+    try {
+      const value = localStorage.getItem(this.THEME_PREFERENCE_KEY);
+      if (value === 'default' || value === 'fall' || value === 'christmas') {
+        return value;
+      }
+      return 'auto';
+    } catch {
+      return 'auto';
+    }
+  }
+
+  setThemePreference(preference: ThemePreference): void {
+    try {
+      if (preference === 'auto') {
+        localStorage.removeItem(this.THEME_PREFERENCE_KEY);
+      } else {
+        localStorage.setItem(this.THEME_PREFERENCE_KEY, preference);
+      }
+    } catch {
+      // Ignore storage errors (e.g. private browsing restrictions)
+    }
   }
 }

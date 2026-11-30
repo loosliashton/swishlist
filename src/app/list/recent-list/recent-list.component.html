@@ -1,8 +1,4 @@
-<div
-  [ngClass]="{ christmas: theme === 'christmas', fall: theme === 'fall' }"
-  class="recent-list blue-clickable"
-  (click)="onClick()"
->
+<div class="recent-list themed-surface" (click)="onClick()">
   <div class="list-header">
     <p class="list-desc">
       <strong

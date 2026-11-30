@@ -15,6 +15,26 @@
   --text-primary: #222;
   --text-secondary: #555;
   --text-muted: #777;
+
+  /* Seasonal theme tokens (default) */
+  --theme-bg: transparent;
+  --theme-title-color: #1f1b2e;
+  --theme-greeting-color: #333;
+  --theme-muted-text: var(--text-muted);
+  --theme-explain-text: darkgray;
+  --theme-logo-filter: none;
+  --theme-menu-btn-color: #444;
+  --theme-menu-btn-hover: rgba(0, 0, 0, 0.06);
+  --theme-surface: var(--brand-surface);
+  --theme-surface-hover: var(--brand-surface-hover);
+  --theme-surface-accent: gray;
+  --theme-tab-indicator: var(--brand-surface);
+  --theme-tab-active-color: var(--brand-primary-dark);
+  --theme-header-divider: var(--brand-divider);
+  --theme-header-icon-bg: var(--brand-tint);
+  --theme-header-icon-color: var(--brand-primary-mid);
+  --theme-spinner-track: rgba(0, 0, 0, 0.1);
+  --theme-spinner-color: var(--brand-primary);
 }
 
 *,
@@ -125,14 +145,60 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-html.christmas-theme,
-body.christmas-theme {
-  background-color: rgb(24, 0, 54);
+html.christmas-theme {
+  --theme-bg: #180036;
+  --theme-title-color: white;
+  --theme-greeting-color: white;
+  --theme-muted-text: lightgray;
+  --theme-explain-text: lightgray;
+  --theme-logo-filter: invert(1);
+  --theme-menu-btn-color: rgba(255, 255, 255, 0.92);
+  --theme-menu-btn-hover: rgba(255, 255, 255, 0.14);
+  --theme-surface: #bfefff;
+  --theme-surface-hover: #99dfff;
+  --theme-surface-accent: #131313;
+  --theme-tab-indicator: #bfefff;
+  --theme-tab-active-color: #131313;
+  --theme-header-divider: rgba(191, 239, 255, 0.22);
+  --theme-header-icon-bg: rgba(191, 239, 255, 0.16);
+  --theme-header-icon-color: #bfefff;
+  --theme-spinner-track: rgba(191, 239, 255, 0.2);
+  --theme-spinner-color: #bfefff;
 }
 
+html.fall-theme {
+  --theme-bg: #2e1a0f;
+  --theme-title-color: white;
+  --theme-greeting-color: white;
+  --theme-muted-text: lightgray;
+  --theme-explain-text: lightgray;
+  --theme-logo-filter: invert(1);
+  --theme-menu-btn-color: rgba(255, 255, 255, 0.92);
+  --theme-menu-btn-hover: rgba(255, 255, 255, 0.14);
+  --theme-surface: #dd6f20;
+  --theme-surface-hover: #ee872d;
+  --theme-surface-accent: #5c2b08;
+  --theme-tab-indicator: #fde2cc;
+  --theme-tab-active-color: #5c2b08;
+  --theme-header-divider: rgba(245, 169, 98, 0.24);
+  --theme-header-icon-bg: rgba(221, 111, 32, 0.24);
+  --theme-header-icon-color: #f5a962;
+  --theme-spinner-track: rgba(245, 169, 98, 0.22);
+  --theme-spinner-color: #f5a962;
+}
+
+html.christmas-theme,
+body.christmas-theme,
 html.fall-theme,
 body.fall-theme {
-  background-color: #2e1a0f;
+  background-color: var(--theme-bg);
+}
+
+/* Keep Material dialogs neutral on white surfaces regardless of seasonal page theme */
+.cdk-overlay-container {
+  --theme-surface: var(--brand-surface);
+  --theme-surface-hover: var(--brand-surface-hover);
+  --theme-surface-accent: gray;
 }
 
 .disabled {
@@ -151,29 +217,17 @@ body.fall-theme {
   background-color: var(--brand-surface-hover);
 }
 
-.fall {
-  background-color: #dd6f20;
+.themed-surface {
+  background-color: var(--theme-surface);
   transition: background-color 0.2s ease;
 }
 
-.fall:hover {
-  background-color: #ee872d;
+.themed-surface:hover {
+  background-color: var(--theme-surface-hover);
 }
 
-.fall .accent {
-  color: #5c2b08 !important;
-}
-
-.christmas {
-  background-color: #bfefff;
-}
-
-.christmas:hover {
-  background-color: #99dfff;
-}
-
-.christmas .accent {
-  color: #131313 !important;
+.themed-surface .accent {
+  color: var(--theme-surface-accent) !important;
 }
 
 /* Shared Dialog Utilities */
@@ -297,15 +351,6 @@ body.fall-theme {
   color: var(--text-primary);
 }
 
-.swish-icon-btn--light {
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.swish-icon-btn--light:hover {
-  background-color: rgba(255, 255, 255, 0.14);
-  color: white;
-}
-
 /* Shared Menu Helpers */
 .swish-menu-icon {
   width: 18px;
@@ -318,6 +363,28 @@ body.fall-theme {
   height: 1px;
   background-color: #ececec;
   margin: 6px 0;
+}
+
+.swish-theme-option .mat-mdc-menu-item-text {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.swish-menu-item--active {
+  font-weight: 500;
+  color: var(--brand-primary);
+}
+
+.swish-menu-item--active .swish-menu-icon {
+  color: var(--brand-primary);
+}
+
+.swish-menu-check {
+  margin-left: auto;
+  padding-left: 16px;
+  font-size: 12px;
+  color: var(--brand-primary);
 }
 
 /* Angular Material Primary Theme Overrides */
