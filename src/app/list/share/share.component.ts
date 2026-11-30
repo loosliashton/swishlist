@@ -18,6 +18,8 @@ export class ShareComponent {
   searchable: boolean = false;
   savingSearchable: boolean = false;
   loading: boolean = true;
+  readonly canNativeShare: boolean =
+    typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: any,
@@ -39,16 +41,6 @@ export class ShareComponent {
       .then((url) => {
         this.shareUrl = `https://swishlist.cc/${url}`;
         this.loading = false;
-        // If share API is available, prompt share dialog
-        if (navigator.share) {
-          navigator
-            .share({
-              title: 'Check out my list!',
-              text: 'Here is a link to my list:',
-              url: this.shareUrl,
-            })
-            .catch((error) => console.log('Error sharing', error));
-        }
       })
       .catch((error) => {
         console.error('Error creating short URL:', error);
@@ -85,6 +77,19 @@ export class ShareComponent {
         'Dismiss',
         { duration: 3000 },
       );
+    }
+  }
+
+  async shareLink(): Promise<void> {
+    if (!this.canNativeShare || !this.shareUrl || this.loading) return;
+    try {
+      await navigator.share({
+        title: 'Check out my list!',
+        text: 'Here is a link to my list:',
+        url: this.shareUrl,
+      });
+    } catch (error) {
+      console.log('Error sharing', error);
     }
   }
 

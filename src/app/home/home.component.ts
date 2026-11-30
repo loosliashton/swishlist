@@ -92,14 +92,16 @@ export class HomeComponent implements OnInit, OnDestroy {
           this.activeTab = 'my';
           this.tabProgress = 0;
         }
-        if (
+        const userListsChanged =
           !this.hasLoadedUserState ||
           prevUser?.id !== user?.id ||
           prevUser?.name !== user?.name ||
           prevUser?.lists !== user?.lists ||
-          prevUser?.savedLists !== user?.savedLists
-        ) {
+          prevUser?.savedLists !== user?.savedLists;
+        if (userListsChanged) {
           this.loadUserLists(user);
+        } else if (user && prevUser?.recentLists !== user.recentLists) {
+          this.reorderLoadedUserLists(user);
         }
         if (
           !this.hasLoadedUserState ||
@@ -309,10 +311,13 @@ export class HomeComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const cachedMyLists = this.firebase.getCachedLists(user, false);
-    const cachedSavedLists = this.firebase.getCachedListsWithCreators(
-      user.savedLists ?? [],
+    const savedListIds = this.firebase.sortListIdsByLastOpened(
+      user.savedLists,
+      user,
     );
+    const cachedMyLists = this.firebase.getCachedLists(user, false);
+    const cachedSavedLists =
+      this.firebase.getCachedListsWithCreators(savedListIds);
 
     if (cachedMyLists && cachedSavedLists) {
       this.myLists = cachedMyLists;
@@ -329,8 +334,8 @@ export class HomeComponent implements OnInit, OnDestroy {
         user.lists?.length
           ? this.firebase.getLists(user, false)
           : Promise.resolve([]),
-        user.savedLists?.length
-          ? this.firebase.getListsWithCreators(user.savedLists)
+        savedListIds.length
+          ? this.firebase.getListsWithCreators(savedListIds)
           : Promise.resolve([]),
       ]);
       this.myLists = lists;
@@ -341,6 +346,31 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.userListsLoading = false;
       this.cdr.detectChanges();
     }
+  }
+
+  private reorderLoadedUserLists(user: User) {
+    if (this.myLists.length > 1) {
+      const myOrder = this.firebase.sortListIdsByLastOpened(user.lists, user);
+      const myRank = new Map(myOrder.map((id, i) => [id, i]));
+      this.myLists = [...this.myLists].sort(
+        (a, b) =>
+          (myRank.get(a.id ?? '') ?? Number.MAX_SAFE_INTEGER) -
+          (myRank.get(b.id ?? '') ?? Number.MAX_SAFE_INTEGER),
+      );
+    }
+    if (this.savedListItems.length > 1) {
+      const savedOrder = this.firebase.sortListIdsByLastOpened(
+        user.savedLists,
+        user,
+      );
+      const savedRank = new Map(savedOrder.map((id, i) => [id, i]));
+      this.savedListItems = [...this.savedListItems].sort(
+        (a, b) =>
+          (savedRank.get(a.list.id ?? '') ?? Number.MAX_SAFE_INTEGER) -
+          (savedRank.get(b.list.id ?? '') ?? Number.MAX_SAFE_INTEGER),
+      );
+    }
+    this.cdr.detectChanges();
   }
 
   get visibleRecentListItems(): { list: List; creator: User | null }[] {

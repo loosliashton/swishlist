@@ -60,6 +60,37 @@ describe('FindListComponent', () => {
     expect(component.hasSearched).toBeFalse();
   });
 
+  it('should clear prior results when submitting an invalid email and keep them cleared on edit', async () => {
+    const mockResults: SearchableListResult[] = [
+      {
+        id: 'list-1',
+        name: 'Birthday Wishlist',
+        type: 'gift',
+        creatorName: 'Alice',
+      },
+    ];
+    firebaseSpy.searchListsByEmail.and.resolveTo(mockResults);
+
+    component.email = 'alice@example.com';
+    await component.search();
+    expect(component.hasSearched).toBeTrue();
+    expect(component.results).toEqual(mockResults);
+
+    component.email = 'invalid-email';
+    await component.search();
+
+    expect(component.errorMessage).toContain('valid email');
+    expect(component.hasSearched).toBeFalse();
+    expect(component.results).toEqual([]);
+
+    component.email = 'invalid-email@';
+    component.onEmailChange();
+
+    expect(component.errorMessage).toBe('');
+    expect(component.hasSearched).toBeFalse();
+    expect(component.results).toEqual([]);
+  });
+
   it('should search by exact email and display returned lists', async () => {
     const mockResults: SearchableListResult[] = [
       {

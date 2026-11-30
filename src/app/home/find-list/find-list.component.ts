@@ -42,6 +42,8 @@ export class FindListComponent {
     const trimmed = this.email.trim();
     if (!this.isValidEmail) {
       this.errorMessage = 'Please enter a valid email address.';
+      this.hasSearched = false;
+      this.results = [];
       return;
     }
 

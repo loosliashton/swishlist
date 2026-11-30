@@ -43,14 +43,50 @@
   cursor: wait;
 }
 
-.sign-out-link {
-  background: none;
-  border: none;
-  color: #666;
-  font-size: 14px;
-  text-decoration: underline;
+.header {
+  position: relative;
+}
+
+.header-menu-btn {
+  position: absolute;
+  top: 24px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: transparent;
+  color: #444;
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  padding: 4px 8px;
+  transition: background-color 0.15s ease;
+}
+
+.header-menu-btn:hover {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+.header-menu-btn.white-menu-btn {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.header-menu-btn.white-menu-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.home-menu-icon {
+  width: 18px;
+  margin-right: 10px;
+  text-align: center;
+  color: #555;
+}
+
+.menu-divider {
+  height: 1px;
+  background-color: #ececec;
+  margin: 6px 0;
 }
 
 .user-greeting {
@@ -68,41 +104,41 @@
   text-align: center;
 }
 
-.greeting-actions-row {
-  gap: 6px;
-}
-
 .greeting-text {
   font-size: 16px;
   font-weight: 500;
   color: #333;
 }
 
-.greeting-sep {
-  color: #888;
-}
-
-.greeting-text.white-title,
-.greeting-sep.white-title {
+.greeting-text.white-title {
   color: white;
 }
 
-.edit-name-btn {
-  background: none;
-  border: none;
-  color: #666;
+.quick-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 0 12px;
+}
+
+.quick-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #222;
   cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-.sign-out-link.white-link,
-.edit-name-btn.white-link {
-  color: lightgray;
-}
-
-.edit-name-btn:hover {
-  opacity: 0.8;
+.quick-action-btn i {
+  font-size: 13px;
 }
 
 .tabs-bar {
@@ -245,10 +281,66 @@
   display: block;
 }
 
-.column-title {
-  text-align: center;
+.column-header {
+  width: 95%;
+  max-width: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
   margin-bottom: 14px;
-  font-size: 20px;
+  padding: 0 4px 10px 4px;
+  border-bottom: 1.5px solid rgba(98, 0, 234, 0.12);
+  box-sizing: border-box;
+}
+
+.column-header.christmas-header {
+  border-bottom-color: rgba(191, 239, 255, 0.22);
+}
+
+.column-header.fall-header {
+  border-bottom-color: rgba(245, 169, 98, 0.24);
+}
+
+.column-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #1f1b2e;
+}
+
+.column-title.white-title {
+  color: white;
+}
+
+.column-title-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 13px;
+  background-color: rgba(98, 0, 234, 0.1);
+  color: #4a00b8;
+}
+
+.column-header.christmas-header .column-title-icon {
+  background-color: rgba(191, 239, 255, 0.16);
+  color: #bfefff;
+}
+
+.column-header.fall-header .column-title-icon {
+  background-color: rgba(221, 111, 32, 0.24);
+  color: #f5a962;
 }
 
 .empty-column-text {
@@ -262,27 +354,31 @@
   color: lightgray;
 }
 
-.add-list-container {
-  margin-top: 8px;
-}
-
-.add-list-btn {
+.column-action-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px 22px;
-  border-radius: 30px;
-  font-size: 15px;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
   font-weight: 500;
   color: #222;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-
+.column-action-btn i {
+  font-size: 12px;
+}
 
 @media (min-width: 992px) {
+  .header-menu-btn {
+    right: 24px;
+  }
+
   .tabs-bar {
     display: none;
   }
@@ -306,6 +402,7 @@
     will-change: auto;
   }
 
+  .dashboard-column .column-header,
   .dashboard-column app-recent-list {
     width: 100%;
     max-width: none;

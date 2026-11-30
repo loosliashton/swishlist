@@ -29,7 +29,7 @@
         <div class="discovery-text">
           <div class="discovery-title">Findable by email</div>
           <div class="discovery-desc">
-            Allow people who know your exact email address to find this list.
+            Allow people who know your email address to find this list.
           </div>
         </div>
         <mat-slide-toggle
@@ -43,6 +43,19 @@
     }
   </mat-dialog-content>
   <mat-dialog-actions align="end">
-    <button mat-button mat-dialog-close>Close</button>
+    <button mat-button mat-dialog-close type="button">Close</button>
+    @if (canNativeShare) {
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        class="share-btn"
+        [disabled]="loading || !shareUrl"
+        (click)="shareLink()"
+      >
+        <i class="fa-solid fa-share-nodes"></i>
+        <span>Share</span>
+      </button>
+    }
   </mat-dialog-actions>
 </div>

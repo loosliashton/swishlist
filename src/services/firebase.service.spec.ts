@@ -155,6 +155,62 @@ describe('FirebaseService', () => {
     });
   });
 
+  describe('sortListIdsByLastOpened', () => {
+    it('should place opened lists first in most-recently-opened order and keep unopened order', () => {
+      const original = ['l1', 'l2', 'l3', 'l4', 'l5'];
+      const user: User = {
+        id: 'u1',
+        name: 'Test User',
+        email: 'test@example.com',
+        recentLists: {
+          l2: '2026-01-05T00:00:00.000Z',
+          l4: '2026-01-10T00:00:00.000Z',
+        },
+      };
+
+      const sorted = service.sortListIdsByLastOpened(original, user);
+
+      expect(sorted).toEqual(['l4', 'l2', 'l1', 'l3', 'l5']);
+      expect(original).toEqual(['l1', 'l2', 'l3', 'l4', 'l5']);
+    });
+
+    it('should merge lingering localStorage timestamps with account recentLists', () => {
+      localStorage.setItem(
+        'recentLists',
+        JSON.stringify({
+          l1: '2026-02-01T00:00:00.000Z',
+        }),
+      );
+      const user: User = {
+        id: 'u1',
+        name: 'Test User',
+        email: 'test@example.com',
+        recentLists: {
+          l3: '2026-01-15T00:00:00.000Z',
+        },
+      };
+
+      expect(service.sortListIdsByLastOpened(['l1', 'l2', 'l3'], user)).toEqual(
+        ['l1', 'l3', 'l2'],
+      );
+    });
+
+    it('should handle empty or undefined listIds and users without recentLists', () => {
+      const user: User = {
+        id: 'u1',
+        name: 'Test User',
+        email: 'test@example.com',
+      };
+
+      expect(service.sortListIdsByLastOpened(undefined, user)).toEqual([]);
+      expect(service.sortListIdsByLastOpened([], user)).toEqual([]);
+      expect(service.sortListIdsByLastOpened(['a', 'b'], user)).toEqual([
+        'a',
+        'b',
+      ]);
+    });
+  });
+
   describe('mergeSpoilerChoices', () => {
     it('should preserve account choices and fill in new local choices', () => {
       const accountChoices = { 'list-a': true, 'list-b': false };

@@ -67,6 +67,77 @@ describe('ShareComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should load shareUrl without automatically invoking navigator.share', async () => {
+    const originalShareDescriptor = Object.getOwnPropertyDescriptor(
+      navigator,
+      'share',
+    );
+    const shareSpy = jasmine.createSpy('share').and.resolveTo();
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      writable: true,
+      value: shareSpy,
+    });
+
+    try {
+      const localFixture = TestBed.createComponent(ShareComponent);
+      const localComponent = localFixture.componentInstance;
+      localFixture.detectChanges();
+      await localFixture.whenStable();
+
+      expect(localComponent.shareUrl).toBe('https://swishlist.cc/abc');
+      expect(localComponent.loading).toBeFalse();
+      expect(shareSpy).not.toHaveBeenCalled();
+    } finally {
+      if (originalShareDescriptor) {
+        Object.defineProperty(navigator, 'share', originalShareDescriptor);
+      } else {
+        delete (navigator as any).share;
+      }
+    }
+  });
+
+  it('should invoke navigator.share from shareLink only when ready', async () => {
+    const originalShareDescriptor = Object.getOwnPropertyDescriptor(
+      navigator,
+      'share',
+    );
+    const shareSpy = jasmine.createSpy('share').and.resolveTo();
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      writable: true,
+      value: shareSpy,
+    });
+
+    try {
+      const localComponent = new ShareComponent(
+        { list: mockList, isOwner: true },
+        firebaseSpy,
+        clipboardSpy,
+        snackbarSpy,
+      );
+      localComponent.shareUrl = 'https://swishlist.cc/abc';
+      localComponent.loading = true;
+
+      await localComponent.shareLink();
+      expect(shareSpy).not.toHaveBeenCalled();
+
+      localComponent.loading = false;
+      await localComponent.shareLink();
+      expect(shareSpy).toHaveBeenCalledWith({
+        title: 'Check out my list!',
+        text: 'Here is a link to my list:',
+        url: 'https://swishlist.cc/abc',
+      });
+    } finally {
+      if (originalShareDescriptor) {
+        Object.defineProperty(navigator, 'share', originalShareDescriptor);
+      } else {
+        delete (navigator as any).share;
+      }
+    }
+  });
+
   it('should update searchable setting when toggled by owner', async () => {
     firebaseSpy.updateListSearchable.and.resolveTo(true);
 

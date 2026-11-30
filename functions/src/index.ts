@@ -111,9 +111,21 @@ function getRateLimitKey(context: any): string {
       .digest('hex')
       .slice(0, 32)}`;
   }
-  const forwarded = context?.rawRequest?.headers?.['x-forwarded-for'];
+  const forwardedHeader = context?.rawRequest?.headers?.['x-forwarded-for'];
+  const forwardedValues = Array.isArray(forwardedHeader)
+    ? forwardedHeader
+    : typeof forwardedHeader === 'string'
+      ? [forwardedHeader]
+      : [];
+  const forwardedParts = forwardedValues
+    .flatMap((val) => (typeof val === 'string' ? val.split(',') : []))
+    .map((ip) => ip.trim())
+    .filter(Boolean);
   const rawIp =
-    (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : '') ||
+    (forwardedParts.length > 0
+      ? forwardedParts[forwardedParts.length - 1]
+      : '') ||
+    context?.rawRequest?.socket?.remoteAddress ||
     context?.rawRequest?.ip ||
     'unknown';
   return `ip_${nodeCrypto
@@ -159,11 +171,25 @@ exports.searchListsByEmail = functions.https.onCall(
         }
         tx.set(
           rateLimitRef,
-          { windowStart, count: count + 1, updatedAt: now },
+          {
+            windowStart,
+            count: count + 1,
+            updatedAt: now,
+            expiresAt: admin.firestore.Timestamp.fromMillis(
+              windowStart + SEARCH_RATE_LIMIT_WINDOW_MS,
+            ),
+          },
           { merge: true },
         );
       } else {
-        tx.set(rateLimitRef, { windowStart: now, count: 1, updatedAt: now });
+        tx.set(rateLimitRef, {
+          windowStart: now,
+          count: 1,
+          updatedAt: now,
+          expiresAt: admin.firestore.Timestamp.fromMillis(
+            now + SEARCH_RATE_LIMIT_WINDOW_MS,
+          ),
+        });
       }
     });
 
@@ -189,7 +215,13 @@ exports.searchListsByEmail = functions.https.onCall(
 
     const userData = userSnap.docs[0].data() || {};
     const listIds: string[] = Array.isArray(userData.lists)
-      ? userData.lists.filter((id: unknown) => typeof id === 'string' && id)
+      ? Array.from(
+          new Set<string>(
+            (userData.lists as unknown[]).filter(
+              (id): id is string => typeof id === 'string' && id.length > 0,
+            ),
+          ),
+        )
       : [];
 
     if (!listIds.length) {

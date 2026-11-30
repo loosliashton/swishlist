@@ -13,7 +13,6 @@ import {
   updateDoc,
   deleteDoc,
   setDoc,
-  documentId,
   FieldPath,
   deleteField,
 } from 'firebase/firestore';
@@ -160,7 +159,10 @@ export class FirebaseService {
   }
 
   getCachedLists(user: User, saved: boolean): List[] | null {
-    const listIds = (saved ? user.savedLists : user.lists) ?? [];
+    const listIds = this.sortListIdsByLastOpened(
+      saved ? user.savedLists : user.lists,
+      user,
+    );
     return this.getCachedListsFromIds(listIds);
   }
 
@@ -409,6 +411,7 @@ export class FirebaseService {
     await this.updateListShortUrl(newList, shortUrl);
     this.cacheList(newList);
     this.patchCurrentUser(user.id!, { lists: updatedLists });
+    await this.addRecentList(docId);
   }
 
   async updateListSearchable(
@@ -556,7 +559,10 @@ export class FirebaseService {
   }
 
   async getLists(user: User, saved: boolean): Promise<List[]> {
-    let listIds = (saved ? user.savedLists : user.lists) ?? [];
+    const listIds = this.sortListIdsByLastOpened(
+      saved ? user.savedLists : user.lists,
+      user,
+    );
     return this.getListsFromIds(listIds);
   }
 
@@ -714,6 +720,30 @@ export class FirebaseService {
       console.error('Error syncing local recent lists to account:', error);
       return user;
     }
+  }
+
+  sortListIdsByLastOpened(
+    listIds: string[] | undefined,
+    user?: User | null,
+  ): string[] {
+    if (!listIds?.length) return [];
+    const activeUser = user !== undefined ? user : this.currentUser;
+    const recentOrder = this.getSortedRecentListIds(activeUser);
+    if (!recentOrder.length) return [...listIds];
+
+    const rankById = new Map<string, number>();
+    recentOrder.forEach((id, index) => rankById.set(id, index));
+
+    return [...listIds].sort((a, b) => {
+      const rankA = rankById.get(a);
+      const rankB = rankById.get(b);
+      if (rankA !== undefined && rankB !== undefined) {
+        return rankA - rankB;
+      }
+      if (rankA !== undefined) return -1;
+      if (rankB !== undefined) return 1;
+      return 0;
+    });
   }
 
   getSortedRecentListIds(user?: User | null): string[] {

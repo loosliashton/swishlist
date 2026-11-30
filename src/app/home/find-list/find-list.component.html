@@ -7,7 +7,7 @@
 
 <mat-dialog-content class="dialog-content">
   <p class="subtitle">
-    Enter someone's exact email address to find any lists they've made searchable.
+    Enter someone's email address to find their searchable lists.
   </p>
 
   <form class="search-row" (ngSubmit)="search()">
@@ -62,11 +62,7 @@
 
       <div class="results-list">
         @for (item of results; track item.id) {
-          <button
-            type="button"
-            class="result-row"
-            (click)="openList(item)"
-          >
+          <button type="button" class="result-row" (click)="openList(item)">
             <div class="result-icon">
               <i
                 class="fa-solid"
@@ -87,7 +83,8 @@
       <div class="empty-state">
         <div class="empty-title">No searchable lists found for that email.</div>
         <div class="empty-hint">
-          General lists and lists with email search turned off won't appear here.
+          Lists with email search turned off (including general lists by
+          default) won't appear here.
         </div>
       </div>
     }
