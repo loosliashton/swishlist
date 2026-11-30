@@ -67,6 +67,11 @@ button {
   font-family: inherit;
 }
 
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+  outline: none;
+}
+
 .center {
   display: flex;
   align-items: center;
@@ -114,6 +119,7 @@ body {
 body {
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html.christmas-theme,
