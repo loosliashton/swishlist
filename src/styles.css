@@ -3,13 +3,15 @@
 @import "@angular/material/prebuilt-themes/indigo-pink.css";
 
 :root {
-  --brand-primary: #6200ea;
-  --brand-primary-dark: #3f0099;
-  --brand-primary-mid: #4a00b8;
-  --brand-surface: rgb(237, 235, 255);
-  --brand-surface-hover: rgb(228, 224, 255);
-  --brand-surface-soft: #f7f6ff;
-  --brand-border: #e6e3ff;
+  --brand-primary: #6349a8;
+  --brand-primary-dark: #4c3585;
+  --brand-primary-mid: #5b429c;
+  --brand-surface: #eeebf9;
+  --brand-surface-hover: #e3ddf6;
+  --brand-surface-soft: #f7f5fc;
+  --brand-border: #e1dbf3;
+  --brand-tint: rgba(99, 73, 168, 0.11);
+  --brand-divider: rgba(99, 73, 168, 0.16);
   --text-primary: #222;
   --text-secondary: #555;
   --text-muted: #777;
@@ -316,4 +318,89 @@ body.fall-theme {
   height: 1px;
   background-color: #ececec;
   margin: 6px 0;
+}
+
+/* Angular Material Primary Theme Overrides */
+html,
+.mat-mdc-checkbox.mat-primary,
+.mat-mdc-slide-toggle.mat-primary,
+.mat-mdc-progress-spinner.mat-primary {
+  --mat-checkbox-selected-focus-icon-color: var(--brand-primary);
+  --mat-checkbox-selected-hover-icon-color: var(--brand-primary);
+  --mat-checkbox-selected-icon-color: var(--brand-primary);
+  --mat-checkbox-selected-pressed-icon-color: var(--brand-primary);
+  --mat-checkbox-selected-focus-state-layer-color: var(--brand-primary);
+  --mat-checkbox-selected-hover-state-layer-color: var(--brand-primary);
+  --mat-checkbox-selected-pressed-state-layer-color: var(--brand-primary);
+  --mat-slide-toggle-selected-focus-state-layer-color: var(--brand-primary);
+  --mat-slide-toggle-selected-handle-color: var(--brand-primary);
+  --mat-slide-toggle-selected-hover-state-layer-color: var(--brand-primary);
+  --mat-slide-toggle-selected-pressed-state-layer-color: var(--brand-primary);
+  --mat-slide-toggle-selected-focus-handle-color: var(--brand-primary);
+  --mat-slide-toggle-selected-hover-handle-color: var(--brand-primary);
+  --mat-slide-toggle-selected-pressed-handle-color: var(--brand-primary);
+  --mat-slide-toggle-selected-track-color: color-mix(
+    in srgb,
+    var(--brand-primary) 42%,
+    white
+  );
+  --mat-slide-toggle-selected-focus-track-color: color-mix(
+    in srgb,
+    var(--brand-primary) 42%,
+    white
+  );
+  --mat-slide-toggle-selected-hover-track-color: color-mix(
+    in srgb,
+    var(--brand-primary) 42%,
+    white
+  );
+  --mat-slide-toggle-selected-pressed-track-color: color-mix(
+    in srgb,
+    var(--brand-primary) 42%,
+    white
+  );
+  --mat-form-field-focus-select-arrow-color: color-mix(
+    in srgb,
+    var(--brand-primary) 87%,
+    transparent
+  );
+  --mat-form-field-filled-caret-color: var(--brand-primary);
+  --mat-form-field-filled-focus-active-indicator-color: var(--brand-primary);
+  --mat-form-field-filled-focus-label-text-color: color-mix(
+    in srgb,
+    var(--brand-primary) 87%,
+    transparent
+  );
+  --mat-form-field-outlined-caret-color: var(--brand-primary);
+  --mat-form-field-outlined-focus-outline-color: var(--brand-primary);
+  --mat-form-field-outlined-focus-label-text-color: color-mix(
+    in srgb,
+    var(--brand-primary) 87%,
+    transparent
+  );
+  --mat-progress-spinner-active-indicator-color: var(--brand-primary);
+}
+
+.mat-mdc-button.mat-primary,
+.mat-mdc-unelevated-button.mat-primary,
+.mat-mdc-raised-button.mat-primary,
+.mat-mdc-outlined-button.mat-primary,
+.mat-tonal-button.mat-primary {
+  --mat-button-filled-container-color: var(--brand-primary);
+  --mat-button-protected-container-color: var(--brand-primary);
+  --mat-button-outlined-label-text-color: var(--brand-primary);
+  --mat-button-outlined-state-layer-color: var(--brand-primary);
+  --mat-button-outlined-ripple-color: color-mix(
+    in srgb,
+    var(--brand-primary) 12%,
+    transparent
+  );
+  --mat-button-text-label-text-color: var(--brand-primary);
+  --mat-button-text-state-layer-color: var(--brand-primary);
+  --mat-button-text-ripple-color: color-mix(
+    in srgb,
+    var(--brand-primary) 12%,
+    transparent
+  );
+  --mat-button-tonal-container-color: var(--brand-surface);
 }

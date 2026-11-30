@@ -201,7 +201,7 @@
   min-height: 44px;
   margin-bottom: 14px;
   padding: 0 4px 10px 4px;
-  border-bottom: 1.5px solid rgba(98, 0, 234, 0.12);
+  border-bottom: 1.5px solid var(--brand-divider);
   box-sizing: border-box;
 }
 
@@ -239,7 +239,7 @@
   justify-content: center;
   flex-shrink: 0;
   font-size: 13px;
-  background-color: rgba(98, 0, 234, 0.1);
+  background-color: var(--brand-tint);
   color: var(--brand-primary-mid);
 }
 

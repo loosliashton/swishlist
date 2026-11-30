@@ -59,15 +59,15 @@
 }
 
 .result-row:hover {
-  background-color: #ede9ff;
-  border-color: #cfc6ff;
+  background-color: var(--brand-surface);
+  border-color: #cfc6ea;
 }
 
 .result-icon {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background-color: rgba(98, 0, 234, 0.1);
+  background-color: var(--brand-tint);
   color: var(--brand-primary);
   display: inline-flex;
   align-items: center;

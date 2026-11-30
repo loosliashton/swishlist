@@ -300,36 +300,39 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   align-items: center;
+  gap: 12px;
   width: 92%;
-  max-width: 280px;
-  padding: 5px;
-  background: white;
-  border-radius: 35px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  max-width: 292px;
+  pointer-events: none;
   box-sizing: border-box;
 }
 
 .control-btn {
-  background: none;
-  border: none;
-  padding: 10px 8px 6px 8px;
-  border-radius: 30px;
+  pointer-events: auto;
+  background: white;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 35px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.18);
+  padding: 11px 12px 9px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   cursor: pointer;
   color: var(--text-secondary);
   transition:
     background-color 0.2s ease,
-    color 0.2s ease;
+    color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .control-btn:hover {
   background-color: var(--brand-surface);
   color: var(--brand-primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
 }
 
 .control-btn i {
