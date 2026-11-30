@@ -184,13 +184,6 @@
   opacity: 0.45;
 }
 
-.buttons {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  margin-bottom: 10px;
-}
-
 .buttons-row {
   display: flex;
   flex-direction: row;

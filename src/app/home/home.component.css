@@ -1,19 +1,9 @@
-.title {
-  margin-right: auto;
-  margin-left: auto;
-  text-align: center;
-}
-
 .white-title {
   color: white;
 }
 
 .white-logo {
   filter: invert(1);
-}
-
-.buttons {
-  margin-top: 10px;
 }
 
 .auth-actions {
@@ -182,15 +172,7 @@
   background-color: #bfefff;
 }
 
-.tab-indicator.christmas:hover {
-  background-color: #bfefff;
-}
-
 .tab-indicator.fall {
-  background-color: #fde2cc;
-}
-
-.tab-indicator.fall:hover {
   background-color: #fde2cc;
 }
 
@@ -252,9 +234,7 @@
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  -ms-overflow-style: none;
   gap: 16px;
 }
 
@@ -409,24 +389,6 @@
   }
 }
 
-.submit-button {
-  width: 35px;
-  height: 30px;
-  border-radius: 1000px;
-}
-
-.row-layout {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  margin-top: 10px;
-  width: 300px;
-}
-
-.row-layout > * {
-  margin-right: 10px;
-}
-
 .explain-text-christmas {
   margin: 10px;
   text-align: center;
@@ -437,10 +399,6 @@
   margin: 10px;
   text-align: center;
   color: darkgray;
-}
-
-.rounded-input {
-  border-radius: 30px;
 }
 
 .christmas-body {
@@ -459,17 +417,9 @@
   display: block;
 }
 
-/* https://codepen.io/codeconvey/pen/xRzQay */
-/* Christmas theme */
+/* Seasonal particle animations (Christmas & Fall) */
 
-.snowflake {
-  height: 5px;
-  width: 5px;
-  border-radius: 50%;
-  background-color: white;
-}
-
-@-webkit-keyframes snowflakes-fall {
+@keyframes particle-fall {
   0% {
     top: -10%;
   }
@@ -477,123 +427,14 @@
     top: 100%;
   }
 }
-@-webkit-keyframes snowflakes-shake {
-  0% {
-    -webkit-transform: translateX(0px);
-    transform: translateX(0px);
-  }
-  50% {
-    -webkit-transform: translateX(80px);
-    transform: translateX(80px);
-  }
-  100% {
-    -webkit-transform: translateX(0px);
-    transform: translateX(0px);
-  }
-}
-@keyframes snowflakes-fall {
-  0% {
-    top: -10%;
-  }
-  100% {
-    top: 100%;
-  }
-}
+
 @keyframes snowflakes-shake {
-  0% {
+  0%,
+  100% {
     transform: translateX(0px);
   }
   50% {
     transform: translateX(80px);
-  }
-  100% {
-    transform: translateX(0px);
-  }
-}
-
-.snowflake {
-  position: fixed;
-  top: -10%;
-  z-index: 9999;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-  cursor: default;
-  -webkit-animation-name: snowflakes-fall, snowflakes-shake;
-  -webkit-animation-duration: 10s, 3s;
-  -webkit-animation-timing-function: linear, ease-in-out;
-  -webkit-animation-iteration-count: infinite, infinite;
-  -webkit-animation-play-state: running, running;
-  animation-name: snowflakes-fall, snowflakes-shake;
-  animation-duration: 10s, 3s;
-  animation-timing-function: linear, ease-in-out;
-  animation-iteration-count: infinite, infinite;
-  animation-play-state: running, running;
-}
-.snowflake:nth-of-type(0) {
-  left: 1%;
-  -webkit-animation-delay: 0s, 0s;
-  animation-delay: 0s, 0s;
-}
-.snowflake:nth-of-type(1) {
-  left: 10%;
-  -webkit-animation-delay: 1s, 1s;
-  animation-delay: 1s, 1s;
-}
-.snowflake:nth-of-type(2) {
-  left: 20%;
-  -webkit-animation-delay: 6s, 0.5s;
-  animation-delay: 6s, 0.5s;
-}
-.snowflake:nth-of-type(3) {
-  left: 30%;
-  -webkit-animation-delay: 4s, 2s;
-  animation-delay: 4s, 2s;
-}
-.snowflake:nth-of-type(4) {
-  left: 40%;
-  -webkit-animation-delay: 2s, 2s;
-  animation-delay: 2s, 2s;
-}
-.snowflake:nth-of-type(5) {
-  left: 50%;
-  -webkit-animation-delay: 8s, 3s;
-  animation-delay: 8s, 3s;
-}
-.snowflake:nth-of-type(6) {
-  left: 60%;
-  -webkit-animation-delay: 6s, 2s;
-  animation-delay: 6s, 2s;
-}
-.snowflake:nth-of-type(7) {
-  left: 70%;
-  -webkit-animation-delay: 2.5s, 1s;
-  animation-delay: 2.5s, 1s;
-}
-.snowflake:nth-of-type(8) {
-  left: 80%;
-  -webkit-animation-delay: 1s, 0s;
-  animation-delay: 1s, 0s;
-}
-.snowflake:nth-of-type(9) {
-  left: 90%;
-  -webkit-animation-delay: 3s, 1.5s;
-  animation-delay: 3s, 1.5s;
-}
-
-/* Fall Theme */
-
-.fall-body {
-  background: #2e1a0f;
-}
-
-@keyframes leaves-fall {
-  0% {
-    top: -10%;
-  }
-  100% {
-    top: 100%;
   }
 }
 
@@ -609,30 +450,38 @@
   }
 }
 
+.snowflake,
 .leaf {
   position: fixed;
   top: -10%;
   z-index: 9999;
+  user-select: none;
+  cursor: default;
+}
+
+.snowflake {
+  height: 5px;
+  width: 5px;
+  border-radius: 50%;
+  background-color: white;
+  animation:
+    particle-fall 10s linear infinite,
+    snowflakes-shake 3s ease-in-out infinite;
+}
+
+.fall-body {
+  background: #2e1a0f;
+}
+
+.leaf {
   width: 10px;
   height: 10px;
   background-color: #d35400;
   border-radius: 5px 0px;
   opacity: 0.8;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-  cursor: default;
-  -webkit-animation-name: leaves-fall, leaves-shake;
-  -webkit-animation-duration: 10s, 3s;
-  -webkit-animation-timing-function: linear, ease-in-out;
-  -webkit-animation-iteration-count: infinite, infinite;
-  -webkit-animation-play-state: running, running;
-  animation-name: leaves-fall, leaves-shake;
-  animation-duration: 10s, 3s;
-  animation-timing-function: linear, ease-in-out;
-  animation-iteration-count: infinite, infinite;
-  animation-play-state: running, running;
+  animation:
+    particle-fall 10s linear infinite,
+    leaves-shake 3s ease-in-out infinite;
 }
 
 .leaf:nth-of-type(2n) {
@@ -651,79 +500,69 @@
   background-color: #8b4513;
 }
 
-.leaf:nth-of-type(0) {
-  left: 1%;
-  -webkit-animation-delay: 0s, 0s;
-  animation-delay: 0s, 0s;
-}
+.snowflake:nth-of-type(1),
 .leaf:nth-of-type(1) {
   left: 10%;
-  -webkit-animation-delay: 1s, 1s;
   animation-delay: 1s, 1s;
 }
+.snowflake:nth-of-type(2),
 .leaf:nth-of-type(2) {
   left: 20%;
-  -webkit-animation-delay: 6s, 0.5s;
   animation-delay: 6s, 0.5s;
 }
+.snowflake:nth-of-type(3),
 .leaf:nth-of-type(3) {
   left: 30%;
-  -webkit-animation-delay: 4s, 2s;
   animation-delay: 4s, 2s;
 }
+.snowflake:nth-of-type(4),
 .leaf:nth-of-type(4) {
   left: 40%;
-  -webkit-animation-delay: 2s, 2s;
   animation-delay: 2s, 2s;
 }
+.snowflake:nth-of-type(5),
 .leaf:nth-of-type(5) {
   left: 50%;
-  -webkit-animation-delay: 8s, 3s;
   animation-delay: 8s, 3s;
 }
+.snowflake:nth-of-type(6),
 .leaf:nth-of-type(6) {
   left: 60%;
-  -webkit-animation-delay: 6s, 2s;
   animation-delay: 6s, 2s;
 }
+.snowflake:nth-of-type(7),
 .leaf:nth-of-type(7) {
   left: 70%;
-  -webkit-animation-delay: 2.5s, 1s;
   animation-delay: 2.5s, 1s;
 }
+.snowflake:nth-of-type(8),
 .leaf:nth-of-type(8) {
   left: 80%;
-  -webkit-animation-delay: 1s, 0s;
   animation-delay: 1s, 0s;
 }
+.snowflake:nth-of-type(9),
 .leaf:nth-of-type(9) {
   left: 90%;
-  -webkit-animation-delay: 3s, 1.5s;
   animation-delay: 3s, 1.5s;
 }
 .leaf:nth-of-type(10) {
   left: 25%;
-  -webkit-animation-delay: 4s, 2.5s;
   animation-delay: 4s, 2.5s;
 }
 .leaf:nth-of-type(11) {
   left: 65%;
-  -webkit-animation-delay: 2s, 2s;
   animation-delay: 2s, 2s;
 }
 .leaf:nth-of-type(12) {
   left: 35%;
-  -webkit-animation-delay: 6s, 1s;
   animation-delay: 6s, 1s;
 }
 .leaf:nth-of-type(13) {
   left: 75%;
-  -webkit-animation-delay: 3s, 1.5s;
   animation-delay: 3s, 1.5s;
 }
 .leaf:nth-of-type(14) {
   left: 15%;
-  -webkit-animation-delay: 5s, 0.5s;
   animation-delay: 5s, 0.5s;
 }
 
@@ -774,8 +613,4 @@
 
 .footer-link:hover {
   text-decoration: underline;
-}
-
-.footer-link.white-link {
-  color: white;
 }
