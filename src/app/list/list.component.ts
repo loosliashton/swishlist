@@ -510,7 +510,10 @@ export class ListComponent implements OnInit, OnDestroy {
     const dialogRef = this.dialog.open(ShareComponent, {
       data: {
         list: this.list,
+        isOwner: this.isOwner,
       },
+      width: '440px',
+      maxWidth: '92vw',
     });
 
     dialogRef.afterClosed().subscribe(() => {

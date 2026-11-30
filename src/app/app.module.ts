@@ -10,10 +10,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { AddListComponent } from './home/add-list/add-list.component';
+import { FindListComponent } from './home/find-list/find-list.component';
 import { GiftSwapComponent } from './home/gift-swap/gift-swap.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ListComponent } from './list/list.component';
@@ -50,6 +52,7 @@ const routes: Routes = [
     AppComponent,
     HomeComponent,
     AddListComponent,
+    FindListComponent,
     GiftSwapComponent,
     AddItemComponent,
     SpoilerPromptComponent,
@@ -73,6 +76,7 @@ const routes: Routes = [
     MatButtonModule,
     MatMenuModule,
     MatCheckboxModule,
+    MatSlideToggleModule,
     MatExpansionModule,
     MatSnackBarModule,
     MatProgressSpinnerModule,

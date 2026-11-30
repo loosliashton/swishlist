@@ -45,6 +45,45 @@
         <div class="leaf"></div>
       }
       <div class="header">
+        <button
+          type="button"
+          class="header-menu-btn"
+          [class.white-menu-btn]="theme === 'christmas' || theme === 'fall'"
+          aria-label="Menu"
+          [matMenuTriggerFor]="homeMenu"
+        >
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <mat-menu #homeMenu="matMenu" xPosition="before">
+          @if (currentUser) {
+            <button type="button" mat-menu-item (click)="changeName()">
+              <i class="fa-solid fa-pen home-menu-icon"></i>
+              <span>Change display name</span>
+            </button>
+            <button type="button" mat-menu-item (click)="signOut()">
+              <i class="fa-solid fa-right-from-bracket home-menu-icon"></i>
+              <span>Sign out</span>
+            </button>
+            <div class="menu-divider"></div>
+          }
+          <button type="button" mat-menu-item (click)="openGiftSwap()">
+            <i class="fa-solid fa-shuffle home-menu-icon"></i>
+            <span>Gift Swap</span>
+          </button>
+          <div class="menu-divider"></div>
+          <button type="button" mat-menu-item (click)="openHelp()">
+            <i class="fa-solid fa-circle-question home-menu-icon"></i>
+            <span>Help</span>
+          </button>
+          <a mat-menu-item routerLink="/about">
+            <i class="fa-solid fa-circle-info home-menu-icon"></i>
+            <span>About</span>
+          </a>
+          <a mat-menu-item routerLink="/privacy">
+            <i class="fa-solid fa-shield-halved home-menu-icon"></i>
+            <span>Privacy Policy</span>
+          </a>
+        </mat-menu>
         <h1
           [ngClass]="{
             'white-title': theme === 'christmas' || theme === 'fall',
@@ -81,95 +120,6 @@
               >
                 Welcome, {{ currentUser.name }}
               </span>
-              <button
-                type="button"
-                class="edit-name-btn"
-                title="Change display name"
-                [ngClass]="{
-                  'white-link': theme === 'christmas' || theme === 'fall',
-                }"
-                (click)="changeName()"
-              >
-                <i class="fa-solid fa-pen fa-xs"></i>
-              </button>
-            </div>
-            <div class="greeting-actions-row center">
-              <button
-                type="button"
-                class="sign-out-link"
-                [ngClass]="{
-                  'white-link': theme === 'christmas' || theme === 'fall',
-                }"
-                (click)="signOut()"
-              >
-                Sign out
-              </button>
-              <span
-                class="greeting-sep"
-                [ngClass]="{
-                  'white-title': theme === 'christmas' || theme === 'fall',
-                }"
-                >·</span
-              >
-              <button
-                type="button"
-                class="sign-out-link"
-                [ngClass]="{
-                  'white-link': theme === 'christmas' || theme === 'fall',
-                }"
-                (click)="openGiftSwap()"
-              >
-                Gift Swap
-              </button>
-              <span
-                class="greeting-sep"
-                [ngClass]="{
-                  'white-title': theme === 'christmas' || theme === 'fall',
-                }"
-                >·</span
-              >
-              <button
-                type="button"
-                class="sign-out-link"
-                [ngClass]="{
-                  'white-link': theme === 'christmas' || theme === 'fall',
-                }"
-                (click)="openHelp()"
-              >
-                Help
-              </button>
-              <span
-                class="greeting-sep"
-                [ngClass]="{
-                  'white-title': theme === 'christmas' || theme === 'fall',
-                }"
-                >·</span
-              >
-              <a
-                routerLink="/about"
-                class="sign-out-link"
-                [ngClass]="{
-                  'white-link': theme === 'christmas' || theme === 'fall',
-                }"
-              >
-                About
-              </a>
-              <span
-                class="greeting-sep"
-                [ngClass]="{
-                  'white-title': theme === 'christmas' || theme === 'fall',
-                }"
-                >·</span
-              >
-              <a
-                routerLink="/privacy"
-                class="sign-out-link"
-                [ngClass]="{
-                  'white-link': theme === 'christmas' || theme === 'fall',
-                }"
-              >
-                Privacy
-              </a>
             </div>
           </div>
         } @else {
@@ -199,66 +149,19 @@
                 signingIn ? "Signing in..." : "Sign in with Google"
               }}</span>
             </button>
-            <div class="greeting-actions-row center">
+            <div class="quick-actions-row center">
               <button
                 type="button"
-                class="sign-out-link"
+                class="quick-action-btn blue-clickable"
                 [ngClass]="{
-                  'white-link': theme === 'christmas' || theme === 'fall',
+                  christmas: theme === 'christmas',
+                  fall: theme === 'fall',
                 }"
-                (click)="openGiftSwap()"
+                (click)="openFindList()"
               >
-                Gift Swap
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>Find a List</span>
               </button>
-              <span
-                class="greeting-sep"
-                [ngClass]="{
-                  'white-title': theme === 'christmas' || theme === 'fall',
-                }"
-                >·</span
-              >
-              <button
-                type="button"
-                class="sign-out-link"
-                [ngClass]="{
-                  'white-link': theme === 'christmas' || theme === 'fall',
-                }"
-                (click)="openHelp()"
-              >
-                Help
-              </button>
-              <span
-                class="greeting-sep"
-                [ngClass]="{
-                  'white-title': theme === 'christmas' || theme === 'fall',
-                }"
-                >·</span
-              >
-              <a
-                routerLink="/about"
-                class="sign-out-link"
-                [ngClass]="{
-                  'white-link': theme === 'christmas' || theme === 'fall',
-                }"
-              >
-                About
-              </a>
-              <span
-                class="greeting-sep"
-                [ngClass]="{
-                  'white-title': theme === 'christmas' || theme === 'fall',
-                }"
-                >·</span
-              >
-              <a
-                routerLink="/privacy"
-                class="sign-out-link"
-                [ngClass]="{
-                  'white-link': theme === 'christmas' || theme === 'fall',
-                }"
-              >
-                Privacy Policy
-              </a>
             </div>
           </div>
         }
@@ -329,14 +232,37 @@
         (wheel)="cancelScrollAnimation()"
       >
         <section class="dashboard-column">
-          <h3
-            class="column-title"
+          <div
+            class="column-header"
             [ngClass]="{
-              'white-title': theme === 'christmas' || theme === 'fall',
+              'christmas-header': theme === 'christmas',
+              'fall-header': theme === 'fall',
             }"
           >
-            My Lists
-          </h3>
+            <h3
+              class="column-title"
+              [ngClass]="{
+                'white-title': theme === 'christmas' || theme === 'fall',
+              }"
+            >
+              <span class="column-title-icon">
+                <i class="fa-solid fa-list-ul"></i>
+              </span>
+              <span>My Lists</span>
+            </h3>
+            <button
+              type="button"
+              class="column-action-btn blue-clickable"
+              [ngClass]="{
+                christmas: theme === 'christmas',
+                fall: theme === 'fall',
+              }"
+              (click)="addList()"
+            >
+              <i class="fa-solid fa-plus"></i>
+              <span>Add List</span>
+            </button>
+          </div>
           @if (userListsLoading) {
             <div class="loading center pad-top">
               <div class="spinner"></div>
@@ -362,32 +288,41 @@
                 No lists created yet.
               </p>
             }
-            <div class="center add-list-container">
-              <button
-                type="button"
-                class="add-list-btn blue-clickable"
-                [ngClass]="{
-                  christmas: theme === 'christmas',
-                  fall: theme === 'fall',
-                }"
-                (click)="addList()"
-              >
-                <i class="fa-solid fa-plus"></i>
-                <span>Add List</span>
-              </button>
-            </div>
           }
         </section>
 
         <section class="dashboard-column">
-          <h3
-            class="column-title"
+          <div
+            class="column-header"
             [ngClass]="{
-              'white-title': theme === 'christmas' || theme === 'fall',
+              'christmas-header': theme === 'christmas',
+              'fall-header': theme === 'fall',
             }"
           >
-            Saved Lists
-          </h3>
+            <h3
+              class="column-title"
+              [ngClass]="{
+                'white-title': theme === 'christmas' || theme === 'fall',
+              }"
+            >
+              <span class="column-title-icon">
+                <i class="fa-solid fa-bookmark"></i>
+              </span>
+              <span>Saved Lists</span>
+            </h3>
+            <button
+              type="button"
+              class="column-action-btn blue-clickable"
+              [ngClass]="{
+                christmas: theme === 'christmas',
+                fall: theme === 'fall',
+              }"
+              (click)="openFindList()"
+            >
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span>Find a List</span>
+            </button>
+          </div>
           @if (userListsLoading) {
             <div class="loading center pad-top">
               <div class="spinner"></div>
@@ -416,14 +351,25 @@
         </section>
 
         <section class="dashboard-column">
-          <h3
-            class="column-title"
+          <div
+            class="column-header"
             [ngClass]="{
-              'white-title': theme === 'christmas' || theme === 'fall',
+              'christmas-header': theme === 'christmas',
+              'fall-header': theme === 'fall',
             }"
           >
-            Recent Lists
-          </h3>
+            <h3
+              class="column-title"
+              [ngClass]="{
+                'white-title': theme === 'christmas' || theme === 'fall',
+              }"
+            >
+              <span class="column-title-icon">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+              </span>
+              <span>Recent Lists</span>
+            </h3>
+          </div>
           @if (loading) {
             <div class="loading center pad-top">
               <div class="spinner"></div>
@@ -458,13 +404,25 @@
         </div>
       } @else if (recentListItems.length) {
         <div class="lists center pad-top">
-          <h3
+          <div
+            class="column-header"
             [ngClass]="{
-              'white-title': theme === 'christmas' || theme === 'fall',
+              'christmas-header': theme === 'christmas',
+              'fall-header': theme === 'fall',
             }"
           >
-            Recent Lists
-          </h3>
+            <h3
+              class="column-title"
+              [ngClass]="{
+                'white-title': theme === 'christmas' || theme === 'fall',
+              }"
+            >
+              <span class="column-title-icon">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+              </span>
+              <span>Recent Lists</span>
+            </h3>
+          </div>
           @for (item of recentListItems; track item.list.id) {
             <app-recent-list
               [list]="item.list"

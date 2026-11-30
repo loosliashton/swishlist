@@ -8,16 +8,54 @@
         </div>
       }
       @if (!loading) {
-        <mat-form-field>
+        <mat-form-field class="share-url-field" subscriptSizing="dynamic">
+          <mat-label>Share link</mat-label>
           <input matInput readonly autofocus [value]="shareUrl" />
-          <button mat-button matSuffix (click)="copyToClipboard()">
+          <button
+            mat-button
+            matSuffix
+            type="button"
+            aria-label="Copy share link"
+            (click)="copyToClipboard()"
+          >
             <i class="fa-solid fa-clipboard fa-md black-icon"></i>
           </button>
         </mat-form-field>
       }
     </div>
+
+    @if (isOwner) {
+      <div class="discovery-card">
+        <div class="discovery-text">
+          <div class="discovery-title">Findable by email</div>
+          <div class="discovery-desc">
+            Allow people who know your email address to find this list.
+          </div>
+        </div>
+        <mat-slide-toggle
+          color="primary"
+          [checked]="searchable"
+          [disabled]="savingSearchable"
+          (change)="toggleSearchable($event.checked)"
+          aria-label="Allow finding this list by email"
+        ></mat-slide-toggle>
+      </div>
+    }
   </mat-dialog-content>
-  <mat-dialog-actions>
-    <button mat-button mat-dialog-close>Close</button>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">Close</button>
+    @if (canNativeShare) {
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        class="share-btn"
+        [disabled]="loading || !shareUrl"
+        (click)="shareLink()"
+      >
+        <i class="fa-solid fa-share-nodes"></i>
+        <span>Share</span>
+      </button>
+    }
   </mat-dialog-actions>
 </div>

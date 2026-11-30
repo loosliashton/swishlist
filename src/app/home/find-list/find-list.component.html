@@ -1,0 +1,96 @@
+<h2 mat-dialog-title>
+  <span class="title-inner">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <span>Find a List</span>
+  </span>
+</h2>
+
+<mat-dialog-content class="dialog-content">
+  <p class="subtitle">
+    Enter someone's email address to find their searchable lists.
+  </p>
+
+  <form class="search-row" (ngSubmit)="search()">
+    <mat-form-field class="email-field" subscriptSizing="dynamic">
+      <mat-label>Email address</mat-label>
+      <input
+        matInput
+        type="email"
+        name="email"
+        autocomplete="off"
+        placeholder="friend@example.com"
+        [(ngModel)]="email"
+        (ngModelChange)="onEmailChange()"
+        [disabled]="searching"
+      />
+    </mat-form-field>
+    <button
+      type="submit"
+      mat-flat-button
+      color="primary"
+      class="search-btn"
+      [disabled]="searching || !email.trim()"
+    >
+      @if (searching) {
+        <mat-progress-spinner
+          mode="indeterminate"
+          diameter="20"
+          [strokeWidth]="2"
+        ></mat-progress-spinner>
+      } @else {
+        <span>Search</span>
+      }
+    </button>
+  </form>
+
+  @if (errorMessage) {
+    <div class="error-banner" role="alert">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <span>{{ errorMessage }}</span>
+    </div>
+  }
+
+  @if (hasSearched && !searching && !errorMessage) {
+    @if (results.length > 0) {
+      <div class="results-header">
+        <span>
+          {{ results.length }}
+          {{ results.length === 1 ? "list" : "lists" }} found for
+          <strong>{{ results[0].creatorName }}</strong>
+        </span>
+      </div>
+
+      <div class="results-list">
+        @for (item of results; track item.id) {
+          <button type="button" class="result-row" (click)="openList(item)">
+            <div class="result-icon">
+              <i
+                class="fa-solid"
+                [ngClass]="item.type === 'general' ? 'fa-list-ul' : 'fa-gift'"
+              ></i>
+            </div>
+            <div class="result-info">
+              <div class="result-name">{{ item.name }}</div>
+              <div class="result-meta">
+                {{ item.type === "general" ? "General List" : "Gift List" }}
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right result-chevron"></i>
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <div class="empty-title">No searchable lists found for that email.</div>
+        <div class="empty-hint">
+          Lists with email search turned off (including general lists by
+          default) won't appear here.
+        </div>
+      </div>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button mat-button mat-dialog-close type="button">Close</button>
+</mat-dialog-actions>

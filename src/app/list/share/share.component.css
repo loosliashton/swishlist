@@ -1,0 +1,37 @@
+.share-url-field {
+  width: 100%;
+}
+
+.discovery-card {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background-color: #f7f6ff;
+  border: 1px solid #e6e3ff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.discovery-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.discovery-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #222;
+}
+
+.discovery-desc {
+  font-size: 12px;
+  color: #666;
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+.share-btn i {
+  margin-right: 6px;
+}
