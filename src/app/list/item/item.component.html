@@ -27,7 +27,7 @@
     @if (isOwner && !isGeneralList) {
       <button
         type="button"
-        class="header-icon-btn more-options-btn"
+        class="swish-icon-btn more-options-btn"
         aria-label="More options"
         [matMenuTriggerFor]="itemOptionsMenu"
       >
@@ -40,7 +40,7 @@
           class="reveal-menu-item"
           (click)="openRevealPurchaseModal()"
         >
-          <i class="fa-solid fa-bag-shopping menu-item-icon"></i>
+          <i class="fa-solid fa-bag-shopping swish-menu-icon"></i>
           <span>Check availability (buying myself)</span>
         </button>
       </mat-menu>
@@ -48,7 +48,7 @@
     <button
       type="button"
       mat-dialog-close
-      class="header-icon-btn close-icon-btn"
+      class="swish-icon-btn close-icon-btn"
       aria-label="Close"
     >
       <i class="fa-solid fa-xmark"></i>
@@ -57,7 +57,7 @@
 </div>
 
 @if (item.details) {
-  <mat-dialog-content class="item-content">
+  <mat-dialog-content class="dialog-content">
     <p class="item-details">{{ item.details }}</p>
   </mat-dialog-content>
 }
@@ -99,7 +99,7 @@
     @if (item.camelUrl) {
       <a
         mat-stroked-button
-        color="accent"
+        color="primary"
         class="secondary-action-btn"
         href="{{ item.camelUrl }}"
         target="_blank"
@@ -111,7 +111,7 @@
     }
     <button
       mat-stroked-button
-      color="accent"
+      color="primary"
       class="secondary-action-btn icon-collapse-btn"
       aria-label="Copy To List"
       (click)="openCopyToListModal()"

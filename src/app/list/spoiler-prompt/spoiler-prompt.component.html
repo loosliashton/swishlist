@@ -1,27 +1,53 @@
 @if (isAuthenticatedNonOwner) {
-  <h2 mat-dialog-title>Show spoilers for this list?</h2>
-  <mat-dialog-content>
+  <h2 mat-dialog-title>
+    <span class="dialog-title-inner">
+      <i class="fa-solid fa-eye"></i>
+      <span>Show spoilers for this list?</span>
+    </span>
+  </h2>
+  <mat-dialog-content class="dialog-content">
     <p>Would you like to see which items have already been purchased?</p>
-    <mat-checkbox [(ngModel)]="rememberChoice">
+    <mat-checkbox [(ngModel)]="rememberChoice" color="primary">
       Remember my choice for this list
     </mat-checkbox>
   </mat-dialog-content>
-  <mat-dialog-actions align="end">
-    <button mat-button (click)="onSelect(false)">Hide Spoilers</button>
-    <button mat-button class="yes-button" (click)="onSelect(true)">
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button mat-button type="button" (click)="onSelect(false)">
+      Hide Spoilers
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="onSelect(true)"
+    >
       Show Spoilers
     </button>
   </mat-dialog-actions>
 } @else {
-  <h2 mat-dialog-title>Are you the creator of this list?</h2>
-  <mat-dialog-content>
+  <h2 mat-dialog-title>
+    <span class="dialog-title-inner">
+      <i class="fa-solid fa-gift"></i>
+      <span>Are you the creator of this list?</span>
+    </span>
+  </h2>
+  <mat-dialog-content class="dialog-content">
     <p>Click "No" to see details about what has been purchased!</p>
-    <mat-checkbox [(ngModel)]="rememberChoice">
+    <mat-checkbox [(ngModel)]="rememberChoice" color="primary">
       Remember my choice for this list
     </mat-checkbox>
   </mat-dialog-content>
-  <mat-dialog-actions align="end">
-    <button mat-button (click)="onSelect(true)">No (Show Spoilers)</button>
-    <button mat-button class="yes-button" (click)="onSelect(false)">Yes</button>
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button mat-button type="button" (click)="onSelect(true)">
+      No (Show Spoilers)
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="onSelect(false)"
+    >
+      Yes
+    </button>
   </mat-dialog-actions>
 }

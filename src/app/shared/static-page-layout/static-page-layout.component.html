@@ -1,0 +1,20 @@
+<div class="page-container">
+  <header class="page-header">
+    <a routerLink="/" class="logo-link" aria-label="Swishlist Home">
+      <img src="assets/images/swishlist.svg" alt="Swishlist" class="logo" />
+    </a>
+    @if (navLinks.length) {
+      <nav class="header-nav">
+        @for (link of navLinks; track link.route) {
+          <a [routerLink]="link.route" class="nav-link">{{ link.label }}</a>
+        }
+      </nav>
+    }
+  </header>
+
+  <main class="content-card">
+    <ng-content></ng-content>
+  </main>
+
+  <ng-content select="[page-footer]"></ng-content>
+</div>

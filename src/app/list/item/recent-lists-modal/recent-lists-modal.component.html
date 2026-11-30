@@ -1,28 +1,39 @@
 @if (loading) {
-  <mat-dialog-content>
-    <div class="loading">
+  <mat-dialog-content class="dialog-content">
+    <div class="dialog-loading">
       <div class="spinner"></div>
     </div>
   </mat-dialog-content>
 } @else if (needsAuth) {
-  <h3 mat-dialog-title>Sign In Required</h3>
-  <mat-dialog-content>
-    <p>Sign in to add items to your own lists.</p>
-    <div style="margin-top: 16px; display: flex; justify-content: center">
+  <h2 mat-dialog-title>
+    <span class="dialog-title-inner">
+      <i class="fa-solid fa-right-to-bracket"></i>
+      <span>Sign In Required</span>
+    </span>
+  </h2>
+  <mat-dialog-content class="dialog-content">
+    <p class="dialog-subtitle">Sign in to add items to your own lists.</p>
+    <div class="sign-in-row">
       <button
-        mat-raised-button
+        mat-flat-button
         color="primary"
+        type="button"
         [disabled]="signingIn"
         (click)="signIn()"
       >
-        <i class="fa-brands fa-google" style="margin-right: 8px"></i>
-        {{ signingIn ? "Signing in..." : "Sign in with Google" }}
+        <i class="fa-brands fa-google dialog-btn-icon"></i>
+        <span>{{ signingIn ? "Signing in..." : "Sign in with Google" }}</span>
       </button>
     </div>
   </mat-dialog-content>
 } @else if (recentListItems.length) {
-  <h3 mat-dialog-title>{{ this.title }}</h3>
-  <mat-dialog-content>
+  <h2 mat-dialog-title>
+    <span class="dialog-title-inner">
+      <i class="fa-solid fa-clock-rotate-left"></i>
+      <span>{{ this.title }}</span>
+    </span>
+  </h2>
+  <mat-dialog-content class="dialog-content">
     <div class="lists" [ngClass]="{ disabled: copyLoading }">
       @for (item of recentListItems; track item.list.id) {
         <app-recent-list
@@ -34,13 +45,26 @@
     </div>
   </mat-dialog-content>
 } @else if (isNavigateMode) {
-  <h3 mat-dialog-title>No Recent Lists</h3>
-  <mat-dialog-content>
+  <h2 mat-dialog-title>
+    <span class="dialog-title-inner">
+      <i class="fa-solid fa-clock-rotate-left"></i>
+      <span>No Recent Lists</span>
+    </span>
+  </h2>
+  <mat-dialog-content class="dialog-content">
     <p>Lists that you've recently viewed will appear here.</p>
   </mat-dialog-content>
 } @else {
-  <h3 mat-dialog-title>No Owned Lists</h3>
-  <mat-dialog-content>
+  <h2 mat-dialog-title>
+    <span class="dialog-title-inner">
+      <i class="fa-solid fa-list-ul"></i>
+      <span>No Owned Lists</span>
+    </span>
+  </h2>
+  <mat-dialog-content class="dialog-content">
     <p>Create a list in My Lists before adding items to it.</p>
   </mat-dialog-content>
 }
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button mat-button mat-dialog-close type="button">Close</button>
+</mat-dialog-actions>

@@ -1,15 +1,10 @@
-<div
-  [ngClass]="{ christmas: theme === 'christmas', fall: theme === 'fall' }"
-  class="recent-list blue-clickable"
-  (click)="onClick()"
->
+<div class="recent-list themed-surface" (click)="onClick()">
   <div class="list-header">
     <p class="list-desc">
       <strong
         ><i
-          class="fa-solid"
+          class="fa-solid list-type-icon"
           [ngClass]="isGiftList ? 'fa-gift' : 'fa-list-ul'"
-          style="margin-right: 6px"
         ></i
         >{{ list.name }}</strong
       ><br />{{ creator }}
@@ -20,13 +15,21 @@
         {{ (list.items?.length || 0) === 1 ? "item" : "items" }}
       </p>
       @if (showDeleteButton) {
-        <div (click)="onDelete($event)">
+        <button
+          type="button"
+          class="swish-icon-btn delete-list-btn"
+          [attr.aria-label]="
+            deleteIcon === 'trash' ? 'Delete list' : 'Remove list'
+          "
+          (click)="onDelete($event)"
+        >
           <i
             class="fa-solid"
-            [ngClass]="deleteIcon === 'trash' ? 'fa-trash fa-lg' : 'fa-xmark fa-xl'"
-            style="padding-left: 10px"
+            [ngClass]="
+              deleteIcon === 'trash' ? 'fa-trash fa-lg' : 'fa-xmark fa-xl'
+            "
           ></i>
-        </div>
+        </button>
       }
     </div>
   </div>

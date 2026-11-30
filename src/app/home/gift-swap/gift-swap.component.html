@@ -1,5 +1,5 @@
 <h2 mat-dialog-title>
-  <span class="title-inner">
+  <span class="dialog-title-inner">
     <i class="fa-solid fa-shuffle"></i>
     <span>Gift Swap</span>
   </span>
@@ -7,7 +7,7 @@
 
 <mat-dialog-content class="dialog-content">
   @if (!showResults) {
-    <p class="subtitle">
+    <p class="dialog-subtitle">
       Enter names below to randomly pair everyone in a single gift-giving loop.
     </p>
 
@@ -65,10 +65,10 @@
         }
       </div>
     } @else {
-      <div class="empty-state">Add at least 2 names to get started.</div>
+      <div class="dialog-empty-state">Add at least 2 names to get started.</div>
     }
   } @else {
-    <p class="subtitle">
+    <p class="dialog-subtitle">
       Everyone gives one gift and receives one gift:
     </p>
 

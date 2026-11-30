@@ -1,6 +1,6 @@
 @if (step === 'cooldown') {
   <h2 mat-dialog-title>
-    <span class="title-inner cooldown-title">
+    <span class="dialog-title-inner cooldown-title">
       <i class="fa-solid fa-clock"></i>
       <span>Daily Check Used</span>
     </span>
@@ -21,7 +21,7 @@
   </mat-dialog-actions>
 } @else if (step === 'confirm') {
   <h2 mat-dialog-title>
-    <span class="title-inner">
+    <span class="dialog-title-inner">
       <i class="fa-solid fa-bag-shopping"></i>
       <span>Buying This Yourself?</span>
     </span>
@@ -50,17 +50,19 @@
   </mat-dialog-actions>
 } @else if (step === 'loading') {
   <h2 mat-dialog-title>
-    <span class="title-inner">
+    <span class="dialog-title-inner">
       <i class="fa-solid fa-bag-shopping"></i>
       <span>Checking Availability...</span>
     </span>
   </h2>
-  <mat-dialog-content class="dialog-content loading-content">
-    <div class="spinner"></div>
+  <mat-dialog-content class="dialog-content">
+    <div class="dialog-loading">
+      <div class="spinner"></div>
+    </div>
   </mat-dialog-content>
 } @else if (step === 'error') {
   <h2 mat-dialog-title>
-    <span class="title-inner error-title">
+    <span class="dialog-title-inner error-title">
       <i class="fa-solid fa-circle-exclamation"></i>
       <span>Couldn't Check Availability</span>
     </span>
@@ -85,7 +87,7 @@
 } @else {
   <h2 mat-dialog-title>
     <span
-      class="title-inner"
+      class="dialog-title-inner"
       [class.purchased-title]="purchased"
       [class.not-purchased-title]="!purchased"
     >
@@ -132,10 +134,9 @@
         mat-flat-button
         color="warn"
         type="button"
-        class="remove-item-btn"
         (click)="removeFromList()"
       >
-        <i class="fa-solid fa-trash-can"></i>
+        <i class="fa-solid fa-trash-can dialog-btn-icon"></i>
         Remove from My List
       </button>
     }

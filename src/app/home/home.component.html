@@ -1,10 +1,4 @@
-<div
-  class="home-container"
-  [ngClass]="{
-    'christmas-body': theme === 'christmas',
-    'fall-body': theme === 'fall',
-  }"
->
+<div class="home-container">
   <div class="snowflakes">
     <div>
       @if (theme === "christmas") {
@@ -47,8 +41,7 @@
       <div class="header">
         <button
           type="button"
-          class="header-menu-btn"
-          [class.white-menu-btn]="theme === 'christmas' || theme === 'fall'"
+          class="swish-icon-btn header-menu-btn"
           aria-label="Menu"
           [matMenuTriggerFor]="homeMenu"
         >
@@ -57,90 +50,80 @@
         <mat-menu #homeMenu="matMenu" xPosition="before">
           @if (currentUser) {
             <button type="button" mat-menu-item (click)="changeName()">
-              <i class="fa-solid fa-pen home-menu-icon"></i>
+              <i class="fa-solid fa-pen swish-menu-icon"></i>
               <span>Change display name</span>
             </button>
             <button type="button" mat-menu-item (click)="signOut()">
-              <i class="fa-solid fa-right-from-bracket home-menu-icon"></i>
+              <i class="fa-solid fa-right-from-bracket swish-menu-icon"></i>
               <span>Sign out</span>
             </button>
-            <div class="menu-divider"></div>
+            <div class="swish-menu-divider"></div>
           }
           <button type="button" mat-menu-item (click)="openGiftSwap()">
-            <i class="fa-solid fa-shuffle home-menu-icon"></i>
+            <i class="fa-solid fa-shuffle swish-menu-icon"></i>
             <span>Gift Swap</span>
           </button>
-          <div class="menu-divider"></div>
+          <button type="button" mat-menu-item [matMenuTriggerFor]="themeMenu">
+            <i class="fa-solid fa-palette swish-menu-icon"></i>
+            <span>Theme</span>
+          </button>
+          <div class="swish-menu-divider"></div>
           <button type="button" mat-menu-item (click)="openHelp()">
-            <i class="fa-solid fa-circle-question home-menu-icon"></i>
+            <i class="fa-solid fa-circle-question swish-menu-icon"></i>
             <span>Help</span>
           </button>
           <a mat-menu-item routerLink="/about">
-            <i class="fa-solid fa-circle-info home-menu-icon"></i>
+            <i class="fa-solid fa-circle-info swish-menu-icon"></i>
             <span>About</span>
           </a>
           <a mat-menu-item routerLink="/privacy">
-            <i class="fa-solid fa-shield-halved home-menu-icon"></i>
+            <i class="fa-solid fa-shield-halved swish-menu-icon"></i>
             <span>Privacy Policy</span>
           </a>
         </mat-menu>
-        <h1
-          [ngClass]="{
-            'white-title': theme === 'christmas' || theme === 'fall',
-          }"
-          class="center pad-top"
-        >
+        <mat-menu #themeMenu="matMenu" xPosition="before">
+          @for (opt of themeOptions; track opt.value) {
+            <button
+              type="button"
+              mat-menu-item
+              class="swish-theme-option"
+              [class.swish-menu-item--active]="themePreference === opt.value"
+              (click)="selectTheme(opt.value)"
+            >
+              <i class="fa-solid swish-menu-icon" [ngClass]="opt.icon"></i>
+              <span>{{ opt.label }}</span>
+              @if (themePreference === opt.value) {
+                <i class="fa-solid fa-check swish-menu-check"></i>
+              }
+            </button>
+          }
+        </mat-menu>
+        <h1 class="center pad-top">
           <img
             src="assets/images/swishlist.svg"
             alt="Swishlist"
-            style="height: 3rem"
-            [ngClass]="{
-              'white-logo': theme === 'christmas' || theme === 'fall',
-            }"
+            class="home-logo"
           />
         </h1>
         @if (!authReady) {
-          <p
-            [ngClass]="{
-              'explain-text': theme !== 'christmas' && theme !== 'fall',
-              'explain-text-christmas':
-                theme === 'christmas' || theme === 'fall',
-            }"
-          >
-            Loading account...
-          </p>
+          <p class="explain-text">Loading account...</p>
         } @else if (currentUser) {
           <div class="user-greeting">
             <div class="greeting-name-row center">
-              <span
-                class="greeting-text"
-                [ngClass]="{
-                  'white-title': theme === 'christmas' || theme === 'fall',
-                }"
-              >
+              <span class="greeting-text">
                 Welcome, {{ currentUser.name }}
               </span>
             </div>
           </div>
         } @else {
-          <p
-            [ngClass]="{
-              'explain-text': theme !== 'christmas' && theme !== 'fall',
-              'explain-text-christmas':
-                theme === 'christmas' || theme === 'fall',
-            }"
-          >
+          <p class="explain-text">
             Create and share spoiler-free gift wishlists and general checklists.
             Sign in to view your lists or create a new one.
           </p>
           <div class="center auth-actions">
             <button
               type="button"
-              class="auth-btn blue-clickable"
-              [ngClass]="{
-                christmas: theme === 'christmas',
-                fall: theme === 'fall',
-              }"
+              class="swish-pill-btn swish-pill-btn--lg themed-surface"
               [disabled]="signingIn"
               (click)="signIn()"
             >
@@ -152,11 +135,7 @@
             <div class="quick-actions-row center">
               <button
                 type="button"
-                class="quick-action-btn blue-clickable"
-                [ngClass]="{
-                  christmas: theme === 'christmas',
-                  fall: theme === 'fall',
-                }"
+                class="swish-pill-btn themed-surface"
                 (click)="openFindList()"
               >
                 <i class="fa-solid fa-magnifying-glass"></i>
@@ -177,20 +156,12 @@
         <div
           class="tab-indicator"
           [class.animating]="tabAnimating"
-          [ngClass]="{
-            christmas: theme === 'christmas',
-            fall: theme === 'fall',
-          }"
           [style.transform]="'translate3d(' + tabProgress * 100 + '%, 0, 0)'"
         ></div>
         <button
           type="button"
           class="tab-btn"
           [class.active]="activeTab === 'my'"
-          [ngClass]="{
-            christmas: theme === 'christmas',
-            fall: theme === 'fall',
-          }"
           (click)="setActiveTab('my')"
         >
           <i class="fa-solid fa-list-ul"></i>
@@ -200,10 +171,6 @@
           type="button"
           class="tab-btn"
           [class.active]="activeTab === 'saved'"
-          [ngClass]="{
-            christmas: theme === 'christmas',
-            fall: theme === 'fall',
-          }"
           (click)="setActiveTab('saved')"
         >
           <i class="fa-solid fa-bookmark"></i>
@@ -213,10 +180,6 @@
           type="button"
           class="tab-btn"
           [class.active]="activeTab === 'recent'"
-          [ngClass]="{
-            christmas: theme === 'christmas',
-            fall: theme === 'fall',
-          }"
           (click)="setActiveTab('recent')"
         >
           <i class="fa-solid fa-clock-rotate-left"></i>
@@ -232,19 +195,8 @@
         (wheel)="cancelScrollAnimation()"
       >
         <section class="dashboard-column">
-          <div
-            class="column-header"
-            [ngClass]="{
-              'christmas-header': theme === 'christmas',
-              'fall-header': theme === 'fall',
-            }"
-          >
-            <h3
-              class="column-title"
-              [ngClass]="{
-                'white-title': theme === 'christmas' || theme === 'fall',
-              }"
-            >
+          <div class="column-header">
+            <h3 class="column-title">
               <span class="column-title-icon">
                 <i class="fa-solid fa-list-ul"></i>
               </span>
@@ -252,11 +204,7 @@
             </h3>
             <button
               type="button"
-              class="column-action-btn blue-clickable"
-              [ngClass]="{
-                christmas: theme === 'christmas',
-                fall: theme === 'fall',
-              }"
+              class="swish-pill-btn swish-pill-btn--sm themed-surface"
               (click)="addList()"
             >
               <i class="fa-solid fa-plus"></i>
@@ -274,37 +222,18 @@
                 [creator]="isGiftList(list) ? 'Gift List' : 'General List'"
                 [showDeleteButton]="true"
                 [deleteIcon]="'trash'"
-                [theme]="theme"
                 (listClicked)="navigateToList($event, currentUser)"
                 (deleteClicked)="deleteMyList($event.list, $event.event)"
               ></app-recent-list>
             } @empty {
-              <p
-                class="empty-column-text"
-                [ngClass]="{
-                  'white-text': theme === 'christmas' || theme === 'fall',
-                }"
-              >
-                No lists created yet.
-              </p>
+              <p class="empty-column-text">No lists created yet.</p>
             }
           }
         </section>
 
         <section class="dashboard-column">
-          <div
-            class="column-header"
-            [ngClass]="{
-              'christmas-header': theme === 'christmas',
-              'fall-header': theme === 'fall',
-            }"
-          >
-            <h3
-              class="column-title"
-              [ngClass]="{
-                'white-title': theme === 'christmas' || theme === 'fall',
-              }"
-            >
+          <div class="column-header">
+            <h3 class="column-title">
               <span class="column-title-icon">
                 <i class="fa-solid fa-bookmark"></i>
               </span>
@@ -312,11 +241,7 @@
             </h3>
             <button
               type="button"
-              class="column-action-btn blue-clickable"
-              [ngClass]="{
-                christmas: theme === 'christmas',
-                fall: theme === 'fall',
-              }"
+              class="swish-pill-btn swish-pill-btn--sm themed-surface"
               (click)="openFindList()"
             >
               <i class="fa-solid fa-magnifying-glass"></i>
@@ -333,37 +258,18 @@
                 [list]="item.list"
                 [creator]="item.creator?.name || 'Unknown User'"
                 [showDeleteButton]="true"
-                [theme]="theme"
                 (listClicked)="navigateToList($event, item.creator)"
                 (deleteClicked)="unsaveList($event.list, $event.event)"
               ></app-recent-list>
             } @empty {
-              <p
-                class="empty-column-text"
-                [ngClass]="{
-                  'white-text': theme === 'christmas' || theme === 'fall',
-                }"
-              >
-                No saved lists yet.
-              </p>
+              <p class="empty-column-text">No saved lists yet.</p>
             }
           }
         </section>
 
         <section class="dashboard-column">
-          <div
-            class="column-header"
-            [ngClass]="{
-              'christmas-header': theme === 'christmas',
-              'fall-header': theme === 'fall',
-            }"
-          >
-            <h3
-              class="column-title"
-              [ngClass]="{
-                'white-title': theme === 'christmas' || theme === 'fall',
-              }"
-            >
+          <div class="column-header">
+            <h3 class="column-title">
               <span class="column-title-icon">
                 <i class="fa-solid fa-clock-rotate-left"></i>
               </span>
@@ -380,19 +286,11 @@
                 [list]="item.list"
                 [creator]="item.creator?.name || 'Unknown User'"
                 [showDeleteButton]="true"
-                [theme]="theme"
                 (listClicked)="navigateToList($event, item.creator)"
                 (deleteClicked)="removeList($event.list, $event.event)"
               ></app-recent-list>
             } @empty {
-              <p
-                class="empty-column-text"
-                [ngClass]="{
-                  'white-text': theme === 'christmas' || theme === 'fall',
-                }"
-              >
-                No recently viewed lists.
-              </p>
+              <p class="empty-column-text">No recently viewed lists.</p>
             }
           }
         </section>
@@ -404,19 +302,8 @@
         </div>
       } @else if (recentListItems.length) {
         <div class="lists center pad-top">
-          <div
-            class="column-header"
-            [ngClass]="{
-              'christmas-header': theme === 'christmas',
-              'fall-header': theme === 'fall',
-            }"
-          >
-            <h3
-              class="column-title"
-              [ngClass]="{
-                'white-title': theme === 'christmas' || theme === 'fall',
-              }"
-            >
+          <div class="column-header">
+            <h3 class="column-title">
               <span class="column-title-icon">
                 <i class="fa-solid fa-clock-rotate-left"></i>
               </span>
@@ -428,7 +315,6 @@
               [list]="item.list"
               [creator]="item.creator?.name || 'Unknown User'"
               [showDeleteButton]="true"
-              [theme]="theme"
               (listClicked)="navigateToList($event, item.creator)"
               (deleteClicked)="removeList($event.list, $event.event)"
             ></app-recent-list>
@@ -440,8 +326,13 @@
 </div>
 
 <ng-template #helpDialog>
-  <h2 mat-dialog-title>Help</h2>
-  <mat-dialog-content>
+  <h2 mat-dialog-title>
+    <span class="dialog-title-inner">
+      <i class="fa-solid fa-circle-question"></i>
+      <span>Help</span>
+    </span>
+  </h2>
+  <mat-dialog-content class="dialog-content">
     <p class="help-dialog-text">
       Questions or issues? Email
       <a href="mailto:ashton@swishlist.cc" class="footer-link"
@@ -449,7 +340,7 @@
       >
     </p>
   </mat-dialog-content>
-  <mat-dialog-actions align="end">
-    <button mat-button mat-dialog-close>Close</button>
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button mat-button mat-dialog-close type="button">Close</button>
   </mat-dialog-actions>
 </ng-template>

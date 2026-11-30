@@ -1,3 +1,7 @@
+.list-body {
+  padding-bottom: calc(85px + env(safe-area-inset-bottom, 0px));
+}
+
 .header {
   margin-bottom: 20px;
 }
@@ -69,7 +73,7 @@
 
 .cdk-drag-placeholder {
   opacity: 0.3;
-  background-color: #edeaff;
+  background-color: var(--brand-surface);
 }
 
 .cdk-drag-animating {
@@ -114,9 +118,9 @@
 }
 
 .classification-btn.selected {
-  border-color: #6200ea;
-  background: rgb(237, 235, 255);
-  color: #3f0099;
+  border-color: var(--brand-primary);
+  background: var(--brand-surface);
+  color: var(--brand-primary-dark);
 }
 
 .item-favicon {
@@ -137,23 +141,6 @@
   display: flex;
   gap: 8px;
   align-items: center;
-}
-
-.action-btn {
-  background: none;
-  border: none;
-  padding: 8px;
-  border-radius: 50%;
-  transition: background-color 0.2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #666;
-}
-
-.action-btn:hover {
-  background-color: #f0f0f0;
-  color: #333;
 }
 
 .action-btn.delete:hover {
@@ -191,29 +178,21 @@
   margin-right: 10px;
 }
 
-.btn-light {
-  background-color: rgb(237, 235, 255);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border-radius: 25px;
-  transition: all 0.2s ease;
-  border: none;
-}
-
-.btn-light:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
 .top-button {
   margin: 0 5px;
   padding: 8px 16px;
-  font-weight: 500;
+  font-size: 16px;
+}
+
+.top-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .combined-actions {
   display: flex;
   align-items: center;
-  background-color: rgb(237, 235, 255);
+  background-color: var(--brand-surface);
   border-radius: 35px;
   padding: 5px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
@@ -248,7 +227,7 @@
 }
 
 .action-bar-btn:hover i {
-  color: #6200ea;
+  color: var(--brand-primary);
 }
 
 .ideas {
@@ -293,11 +272,7 @@
   }
 
   .top-button {
-    margin-right: 0;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
+    margin: 0;
     gap: 5px;
     white-space: normal;
     line-height: 1.2;
@@ -311,7 +286,6 @@
   }
 
   .top-button i {
-    margin-right: 0 !important;
     display: flex;
     align-items: center;
   }
@@ -319,59 +293,56 @@
 
 .floating-control {
   position: fixed;
-  bottom: 20px;
+  bottom: calc(15px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
-  background: white;
-  border-radius: 30px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  display: flex;
-  align-items: center;
-  padding: 5px 10px;
   z-index: 1000;
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 92%;
+  max-width: 292px;
+  pointer-events: none;
+  box-sizing: border-box;
 }
 
 .control-btn {
-  background: none;
-  border: none;
-  padding: 12px 20px 1px 20px;
+  pointer-events: auto;
+  background: white;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 35px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.18);
+  padding: 11px 12px 9px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 5px;
   cursor: pointer;
-  color: #555;
-  transition: color 0.2s;
-  min-width: 120px;
+  color: var(--text-secondary);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .control-btn:hover {
-  color: #000;
+  background-color: var(--brand-surface);
+  color: var(--brand-primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
 }
 
 .control-btn i {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
 }
 
 .control-btn span {
   font-size: 0.75rem;
   font-weight: 500;
-}
-
-.divider {
-  width: 1px;
-  height: 30px;
-  background-color: #eee;
-}
-
-@media (max-width: 600px) {
-  .floating-control {
-    bottom: 15px;
-    width: auto;
-    min-width: 200px;
-    justify-content: space-evenly;
-  }
+  line-height: 1.1;
 }
 
 @media (max-width: 300px) {

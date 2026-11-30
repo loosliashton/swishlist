@@ -12,11 +12,12 @@ import { Title } from '@angular/platform-browser';
 import { SuggestionsComponent } from './suggestions/suggestions.component';
 import { ShareComponent } from './share/share.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Subscription } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { RecentListsModalComponent } from './item/recent-lists-modal/recent-lists-modal.component';
 import { RecentListsModalFunctionality } from './item/recent-lists-modal/recent-lists-modal-functionality.enum';
 import { getItemFaviconUrl } from '../../utils/favicon';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-list',
@@ -255,16 +256,23 @@ export class ListComponent implements OnInit, OnDestroy {
     });
   }
 
-  setListType(type: ListType) {
+  async setListType(type: ListType) {
     if (!this.isOwner || !this.list) return;
-    if (
-      type === 'general' &&
-      this.isGiftList &&
-      !confirm(
-        'Are you sure you want to switch this to a General List? Purchased items will immediately become visible.',
-      )
-    ) {
-      return;
+    if (type === 'general' && this.isGiftList) {
+      const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+        data: {
+          title: 'Switch to General List?',
+          message:
+            'Purchased items will immediately become visible. Are you sure you want to switch?',
+          icon: 'fa-list-ul',
+          confirmLabel: 'Switch',
+        },
+        width: '400px',
+        maxWidth: '92vw',
+      });
+      if (!(await firstValueFrom(dialogRef.afterClosed()))) {
+        return;
+      }
     }
     this.list.type = type;
   }
@@ -437,14 +445,30 @@ export class ListComponent implements OnInit, OnDestroy {
         listId: this.list!.id,
         isAuthenticatedNonOwner: !!this.currentUser,
       },
+      width: '440px',
+      maxWidth: '92vw',
     });
-    const result = await dialogRef.afterClosed().toPromise();
+    const result = await firstValueFrom(dialogRef.afterClosed());
     return !!result;
   }
 
-  deleteItem(index: number) {
+  async deleteItem(index: number) {
     if (!this.isOwner) return;
-    if (confirm('Are you sure you want to delete this item?')) {
+    const itemName = this.list?.items?.[index]?.name;
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        title: 'Delete Item?',
+        message: itemName
+          ? `Are you sure you want to delete "${itemName}"?`
+          : 'Are you sure you want to delete this item?',
+        icon: 'fa-trash-can',
+        confirmLabel: 'Delete',
+        confirmColor: 'warn',
+      },
+      width: '400px',
+      maxWidth: '92vw',
+    });
+    if (await firstValueFrom(dialogRef.afterClosed())) {
       if (this.list) {
         this.list.items?.splice(index, 1);
         this.saveList();
@@ -503,6 +527,8 @@ export class ListComponent implements OnInit, OnDestroy {
       data: {
         list: this.list,
       },
+      width: '480px',
+      maxWidth: '92vw',
     });
   }
 

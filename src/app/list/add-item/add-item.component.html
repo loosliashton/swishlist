@@ -1,48 +1,51 @@
 <div>
-  <h2 mat-dialog-title>{{ item ? "Edit Item" : "Add Item" }}</h2>
-  <mat-dialog-content>
-    <div class="form-field-container">
-      <mat-form-field>
-        <mat-label>Item Name</mat-label>
-        <input matInput placeholder="Enter a name..." [(ngModel)]="name" />
-      </mat-form-field>
-    </div>
-    <div class="form-field-container">
-      <mat-form-field>
-        <mat-label>Item URL</mat-label>
-        <input
-          matInput
-          placeholder="Enter a URL..."
-          [(ngModel)]="url"
-          (focus)="$event.target.select()"
-        />
-      </mat-form-field>
-    </div>
-    <div class="form-field-container">
-      <mat-form-field>
-        <mat-label>Item details</mat-label>
-        <textarea
-          matInput
-          placeholder="Quantity, color, etc"
-          [(ngModel)]="details"
-        ></textarea>
-      </mat-form-field>
-    </div>
+  <h2 mat-dialog-title>
+    <span class="dialog-title-inner">
+      <i class="fa-solid" [ngClass]="item ? 'fa-pen' : 'fa-plus'"></i>
+      <span>{{ item ? "Edit Item" : "Add Item" }}</span>
+    </span>
+  </h2>
+  <mat-dialog-content class="dialog-content">
+    <mat-form-field class="dialog-field">
+      <mat-label>Item Name</mat-label>
+      <input matInput placeholder="Enter a name..." [(ngModel)]="name" />
+    </mat-form-field>
+    <mat-form-field class="dialog-field">
+      <mat-label>Item URL</mat-label>
+      <input
+        matInput
+        placeholder="Enter a URL..."
+        [(ngModel)]="url"
+        (focus)="$event.target.select()"
+      />
+    </mat-form-field>
+    <mat-form-field class="dialog-field">
+      <mat-label>Item details</mat-label>
+      <textarea
+        matInput
+        placeholder="Quantity, color, etc"
+        [(ngModel)]="details"
+      ></textarea>
+    </mat-form-field>
   </mat-dialog-content>
-  <mat-dialog-actions>
-    <button mat-button mat-dialog-close>Cancel</button>
-    @if (!loading) {
-      <button mat-button (click)="addItem()">
-        {{ item ? "Save" : "Add" }}
-      </button>
-    } @else {
-      <button mat-button>
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button mat-button mat-dialog-close type="button">Cancel</button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      [disabled]="loading"
+      (click)="addItem()"
+    >
+      @if (loading) {
         <mat-progress-spinner
           mode="indeterminate"
           diameter="20"
           [strokeWidth]="2"
         ></mat-progress-spinner>
-      </button>
-    }
+      } @else {
+        <span>{{ item ? "Save" : "Add" }}</span>
+      }
+    </button>
   </mat-dialog-actions>
 </div>

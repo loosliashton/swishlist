@@ -1,13 +1,18 @@
 <h2 mat-dialog-title>
-  <span>Suggestions</span>
+  <span class="dialog-title-inner">
+    <i class="fa-solid fa-wand-magic-sparkles"></i>
+    <span>Suggestions</span>
+  </span>
 </h2>
 @if (loading) {
-  <mat-dialog-content style="display: flex; justify-content: center; align-items: center;">
-    <div class="spinner"></div>
+  <mat-dialog-content class="dialog-content">
+    <div class="dialog-loading">
+      <div class="spinner"></div>
+    </div>
   </mat-dialog-content>
 }
 @if (!loading && results) {
-  <mat-dialog-content>
+  <mat-dialog-content class="dialog-content">
     @for (item of results; track item) {
       <div>
         <p>
@@ -17,3 +22,6 @@
     }
   </mat-dialog-content>
 }
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button mat-button mat-dialog-close type="button">Close</button>
+</mat-dialog-actions>

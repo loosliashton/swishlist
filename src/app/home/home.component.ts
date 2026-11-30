@@ -10,15 +10,17 @@ import {
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { combineLatest, Subscription } from 'rxjs';
+import { combineLatest, firstValueFrom, Subscription } from 'rxjs';
 import { List } from 'src/models/list';
 import { Item } from 'src/models/item';
 import { User } from 'src/models/user';
 import { FirebaseService } from 'src/services/firebase.service';
+import { StorageService, ThemePreference } from 'src/services/storage.service';
 import { AddListComponent } from './add-list/add-list.component';
 import { ChangeNameComponent } from './change-name/change-name.component';
 import { FindListComponent } from './find-list/find-list.component';
 import { GiftSwapComponent } from './gift-swap/gift-swap.component';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { RecentListsModalComponent } from '../list/item/recent-lists-modal/recent-lists-modal.component';
 import { RecentListsModalFunctionality } from '../list/item/recent-lists-modal/recent-lists-modal-functionality.enum';
 
@@ -31,10 +33,32 @@ type HomeTab = 'my' | 'saved' | 'recent';
   standalone: false,
 })
 export class HomeComponent implements OnInit, OnDestroy {
-  @ViewChild('columnsContainer') columnsContainer?: ElementRef<HTMLElement>;
+  private columnsContainerEl?: ElementRef<HTMLElement>;
+  @ViewChild('columnsContainer')
+  set columnsContainer(el: ElementRef<HTMLElement> | undefined) {
+    this.columnsContainerEl = el;
+    if (el && this.needsInitialTabScroll) {
+      this.needsInitialTabScroll = false;
+      this.scrollToActiveTabInstant(el.nativeElement);
+    }
+  }
+  get columnsContainer(): ElementRef<HTMLElement> | undefined {
+    return this.columnsContainerEl;
+  }
   @ViewChild('helpDialog') helpDialog?: TemplateRef<unknown>;
 
   theme: string = '';
+  themePreference: ThemePreference = 'auto';
+  readonly themeOptions: {
+    value: ThemePreference;
+    label: string;
+    icon: string;
+  }[] = [
+    { value: 'auto', label: 'Auto (Seasonal)', icon: 'fa-calendar-days' },
+    { value: 'default', label: 'Default', icon: 'fa-sun' },
+    { value: 'fall', label: 'Fall', icon: 'fa-leaf' },
+    { value: 'christmas', label: 'Christmas', icon: 'fa-snowflake' },
+  ];
   activeTab: HomeTab = 'my';
   tabProgress: number = 0;
   myLists: List[] = [];
@@ -47,9 +71,11 @@ export class HomeComponent implements OnInit, OnDestroy {
   signingIn: boolean = false;
   tabAnimating: boolean = false;
   private tabManuallySelected: boolean = false;
+  private needsInitialTabScroll: boolean = false;
   private hasLoadedUserState: boolean = false;
   private recentListsLoadSeq: number = 0;
   private scrollAnimationTimeout: ReturnType<typeof setTimeout> | null = null;
+  private readonly HOME_TAB_STORAGE_KEY = 'swishlist_home_tab';
   private readonly tabOrder: HomeTab[] = ['my', 'saved', 'recent'];
   private subscriptions: Subscription[] = [];
 
@@ -59,19 +85,21 @@ export class HomeComponent implements OnInit, OnDestroy {
     private snackbar: MatSnackBar,
     private dialog: MatDialog,
     private cdr: ChangeDetectorRef,
+    private storageService: StorageService,
   ) {}
 
   async ngOnInit() {
-    const currentDate = new Date();
-    const currentMonth = currentDate.getMonth() + 1;
-
-    if (currentMonth === 12) {
-      this.theme = 'christmas';
-    } else if (currentMonth === 11) {
-      this.theme = 'fall';
-    }
-
+    this.themePreference = this.storageService.getThemePreference();
+    this.theme = this.resolveTheme(this.themePreference);
     this.applyDocumentTheme(this.theme);
+
+    const savedTab = this.loadSavedTab();
+    if (savedTab) {
+      this.activeTab = savedTab;
+      this.tabProgress = this.tabOrder.indexOf(savedTab);
+      this.tabManuallySelected = true;
+      this.needsInitialTabScroll = savedTab !== 'my';
+    }
 
     this.subscriptions.push(
       this.firebase.authReady$.subscribe((ready) => {
@@ -142,6 +170,21 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
 
+  resolveTheme(preference: ThemePreference, date: Date = new Date()): string {
+    if (preference === 'auto') {
+      const month = date.getMonth() + 1;
+      return month === 12 ? 'christmas' : month === 11 ? 'fall' : '';
+    }
+    return preference === 'default' ? '' : preference;
+  }
+
+  selectTheme(preference: ThemePreference) {
+    this.themePreference = preference;
+    this.storageService.setThemePreference(preference);
+    this.theme = this.resolveTheme(preference);
+    this.applyDocumentTheme(this.theme);
+  }
+
   private applyDocumentTheme(theme: string) {
     const classes = ['christmas-theme', 'fall-theme'];
     document.documentElement.classList.remove(...classes);
@@ -159,7 +202,9 @@ export class HomeComponent implements OnInit, OnDestroy {
       }
       meta.setAttribute(
         'content',
-        theme === 'christmas' ? '#180036' : '#2e1a0f',
+        getComputedStyle(document.documentElement)
+          .getPropertyValue('--theme-bg')
+          .trim() || (theme === 'christmas' ? '#180036' : '#2e1a0f'),
       );
     } else if (meta) {
       meta.remove();
@@ -186,9 +231,63 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
+  private loadSavedTab(): HomeTab | null {
+    try {
+      const value = sessionStorage.getItem(this.HOME_TAB_STORAGE_KEY);
+      if (value === 'my' || value === 'saved' || value === 'recent') {
+        return value;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return null;
+  }
+
+  private saveActiveTab(tab: HomeTab): void {
+    try {
+      sessionStorage.setItem(this.HOME_TAB_STORAGE_KEY, tab);
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+
+  private clearSavedTab(): void {
+    try {
+      sessionStorage.removeItem(this.HOME_TAB_STORAGE_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+
+  private scrollToActiveTabInstant(container: HTMLElement): void {
+    const index = this.tabOrder.indexOf(this.activeTab);
+    this.tabProgress = index;
+    this.tabAnimating = true;
+
+    requestAnimationFrame(() => {
+      try {
+        if (container.scrollWidth > container.clientWidth) {
+          const columns = Array.from(container.children) as HTMLElement[];
+          const column = columns[index];
+          if (column) {
+            container.style.scrollSnapType = 'none';
+            container.scrollLeft = column.offsetLeft;
+            void container.offsetWidth;
+            container.style.scrollSnapType = '';
+          }
+        }
+      } finally {
+        this.tabAnimating = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
   setActiveTab(tab: HomeTab) {
     this.tabManuallySelected = true;
+    this.needsInitialTabScroll = false;
     this.activeTab = tab;
+    this.saveActiveTab(tab);
 
     const index = this.tabOrder.indexOf(tab);
     const container = this.columnsContainer?.nativeElement;
@@ -275,12 +374,16 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (tab && tab !== this.activeTab) {
       this.tabManuallySelected = true;
       this.activeTab = tab;
+      this.saveActiveTab(tab);
     }
   }
 
   openHelp() {
     if (!this.helpDialog) return;
-    this.dialog.open(this.helpDialog);
+    this.dialog.open(this.helpDialog, {
+      width: '440px',
+      maxWidth: '92vw',
+    });
   }
 
   openFindList() {
@@ -452,6 +555,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       if (user) {
         this.activeTab = 'my';
         this.tabProgress = 0;
+        this.saveActiveTab('my');
       }
     } catch (error) {
       console.error('Google sign-in failed:', error);
@@ -469,7 +573,24 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.activeTab = 'my';
     this.tabProgress = 0;
     this.tabManuallySelected = false;
+    this.needsInitialTabScroll = false;
+    this.clearSavedTab();
     await this.firebase.signOutUser();
+  }
+
+  private async confirmAction(
+    title: string,
+    message: string,
+    icon: string,
+    confirmLabel: string,
+    confirmColor: 'primary' | 'warn' = 'primary',
+  ): Promise<boolean> {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: { title, message, icon, confirmLabel, confirmColor },
+      width: '400px',
+      maxWidth: '92vw',
+    });
+    return !!(await firstValueFrom(dialogRef.afterClosed()));
   }
 
   addList(): void {
@@ -478,6 +599,8 @@ export class HomeComponent implements OnInit, OnDestroy {
       data: {
         user: this.currentUser,
       },
+      width: '440px',
+      maxWidth: '92vw',
     });
 
     dialogRef.afterClosed().subscribe(async (result) => {
@@ -490,7 +613,14 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   async deleteMyList(list: List, event: MouseEvent) {
     if (!this.currentUser) return;
-    if (!confirm('Are you sure you want to delete this list?')) return;
+    const confirmed = await this.confirmAction(
+      'Delete List?',
+      `Are you sure you want to delete "${list.name}"?`,
+      'fa-trash-can',
+      'Delete',
+      'warn',
+    );
+    if (!confirmed) return;
     await this.firebase.deleteList(this.currentUser, list);
     if (list.id) {
       await this.firebase.removeRecentList(list.id);
@@ -504,7 +634,13 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   async unsaveList(list: List, event: MouseEvent) {
     if (!this.currentUser) return;
-    if (!confirm('Are you sure you want to unsave this list?')) return;
+    const confirmed = await this.confirmAction(
+      'Unsave List?',
+      `Remove "${list.name}" from your Saved Lists?`,
+      'fa-bookmark',
+      'Remove',
+    );
+    if (!confirmed) return;
     await this.firebase.removeFromSavedLists(this.currentUser, list);
     const refreshed = await this.firebase.refreshCurrentUser();
     await this.loadUserLists(refreshed);
@@ -517,6 +653,8 @@ export class HomeComponent implements OnInit, OnDestroy {
         id: this.currentUser.id,
         name: this.currentUser.name,
       },
+      width: '440px',
+      maxWidth: '92vw',
     });
 
     dialogRef.afterClosed().subscribe(async (result) => {
@@ -528,8 +666,14 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
   }
 
-  removeList(list: List, event: MouseEvent) {
-    if (!confirm('Remove from recent lists?')) return;
+  async removeList(list: List, event: MouseEvent) {
+    const confirmed = await this.confirmAction(
+      'Remove Recent List?',
+      `Remove "${list.name}" from Recent Lists?`,
+      'fa-clock-rotate-left',
+      'Remove',
+    );
+    if (!confirmed) return;
     this.recentListItems = this.recentListItems.filter(
       (item) => item.list.id !== list.id,
     );

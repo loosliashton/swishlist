@@ -1,17 +1,6 @@
-<div class="page-container">
-  <header class="page-header">
-    <a routerLink="/" class="logo-link" aria-label="Swishlist Home">
-      <img src="assets/images/swishlist.svg" alt="Swishlist" class="logo" />
-    </a>
-    <nav class="header-nav">
-      <a routerLink="/" class="nav-link">App</a>
-      <a routerLink="/about" class="nav-link">About</a>
-    </nav>
-  </header>
-
-  <main class="content-card">
-    <h1>Privacy Policy</h1>
-    <p class="effective-date">Effective Date: November 30, 2026</p>
+<app-static-page-layout [navLinks]="navLinks">
+  <h1>Privacy Policy</h1>
+  <p class="effective-date">Effective Date: November 30, 2026</p>
 
     <p>
       Swishlist ("we", "our", or "the app") is a wishlist and shared list web
@@ -101,8 +90,7 @@
       <a href="mailto:ashton@swishlist.cc">ashton&#64;swishlist.cc</a>.
     </p>
 
-    <div class="back-row">
-      <a routerLink="/" class="primary-btn">Back to Swishlist</a>
-    </div>
-  </main>
-</div>
+  <div class="back-row">
+    <a routerLink="/" class="static-primary-btn">Back to Swishlist</a>
+  </div>
+</app-static-page-layout>
