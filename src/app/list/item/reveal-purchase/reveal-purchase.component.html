@@ -55,8 +55,10 @@
       <span>Checking Availability...</span>
     </span>
   </h2>
-  <mat-dialog-content class="dialog-content dialog-loading">
-    <div class="spinner"></div>
+  <mat-dialog-content class="dialog-content">
+    <div class="dialog-loading">
+      <div class="spinner"></div>
+    </div>
   </mat-dialog-content>
 } @else if (step === 'error') {
   <h2 mat-dialog-title>

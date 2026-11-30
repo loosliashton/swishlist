@@ -32,7 +32,18 @@ type HomeTab = 'my' | 'saved' | 'recent';
   standalone: false,
 })
 export class HomeComponent implements OnInit, OnDestroy {
-  @ViewChild('columnsContainer') columnsContainer?: ElementRef<HTMLElement>;
+  private columnsContainerEl?: ElementRef<HTMLElement>;
+  @ViewChild('columnsContainer')
+  set columnsContainer(el: ElementRef<HTMLElement> | undefined) {
+    this.columnsContainerEl = el;
+    if (el && this.needsInitialTabScroll) {
+      this.needsInitialTabScroll = false;
+      this.scrollToActiveTabInstant(el.nativeElement);
+    }
+  }
+  get columnsContainer(): ElementRef<HTMLElement> | undefined {
+    return this.columnsContainerEl;
+  }
   @ViewChild('helpDialog') helpDialog?: TemplateRef<unknown>;
 
   theme: string = '';
@@ -48,9 +59,11 @@ export class HomeComponent implements OnInit, OnDestroy {
   signingIn: boolean = false;
   tabAnimating: boolean = false;
   private tabManuallySelected: boolean = false;
+  private needsInitialTabScroll: boolean = false;
   private hasLoadedUserState: boolean = false;
   private recentListsLoadSeq: number = 0;
   private scrollAnimationTimeout: ReturnType<typeof setTimeout> | null = null;
+  private readonly HOME_TAB_STORAGE_KEY = 'swishlist_home_tab';
   private readonly tabOrder: HomeTab[] = ['my', 'saved', 'recent'];
   private subscriptions: Subscription[] = [];
 
@@ -73,6 +86,14 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
 
     this.applyDocumentTheme(this.theme);
+
+    const savedTab = this.loadSavedTab();
+    if (savedTab) {
+      this.activeTab = savedTab;
+      this.tabProgress = this.tabOrder.indexOf(savedTab);
+      this.tabManuallySelected = true;
+      this.needsInitialTabScroll = savedTab !== 'my';
+    }
 
     this.subscriptions.push(
       this.firebase.authReady$.subscribe((ready) => {
@@ -187,9 +208,63 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
+  private loadSavedTab(): HomeTab | null {
+    try {
+      const value = sessionStorage.getItem(this.HOME_TAB_STORAGE_KEY);
+      if (value === 'my' || value === 'saved' || value === 'recent') {
+        return value;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return null;
+  }
+
+  private saveActiveTab(tab: HomeTab): void {
+    try {
+      sessionStorage.setItem(this.HOME_TAB_STORAGE_KEY, tab);
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+
+  private clearSavedTab(): void {
+    try {
+      sessionStorage.removeItem(this.HOME_TAB_STORAGE_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+
+  private scrollToActiveTabInstant(container: HTMLElement): void {
+    const index = this.tabOrder.indexOf(this.activeTab);
+    this.tabProgress = index;
+    this.tabAnimating = true;
+
+    requestAnimationFrame(() => {
+      try {
+        if (container.scrollWidth > container.clientWidth) {
+          const columns = Array.from(container.children) as HTMLElement[];
+          const column = columns[index];
+          if (column) {
+            container.style.scrollSnapType = 'none';
+            container.scrollLeft = column.offsetLeft;
+            void container.offsetWidth;
+            container.style.scrollSnapType = '';
+          }
+        }
+      } finally {
+        this.tabAnimating = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
   setActiveTab(tab: HomeTab) {
     this.tabManuallySelected = true;
+    this.needsInitialTabScroll = false;
     this.activeTab = tab;
+    this.saveActiveTab(tab);
 
     const index = this.tabOrder.indexOf(tab);
     const container = this.columnsContainer?.nativeElement;
@@ -276,6 +351,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (tab && tab !== this.activeTab) {
       this.tabManuallySelected = true;
       this.activeTab = tab;
+      this.saveActiveTab(tab);
     }
   }
 
@@ -456,6 +532,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       if (user) {
         this.activeTab = 'my';
         this.tabProgress = 0;
+        this.saveActiveTab('my');
       }
     } catch (error) {
       console.error('Google sign-in failed:', error);
@@ -473,6 +550,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.activeTab = 'my';
     this.tabProgress = 0;
     this.tabManuallySelected = false;
+    this.needsInitialTabScroll = false;
+    this.clearSavedTab();
     await this.firebase.signOutUser();
   }
 

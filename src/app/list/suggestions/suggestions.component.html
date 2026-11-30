@@ -5,8 +5,10 @@
   </span>
 </h2>
 @if (loading) {
-  <mat-dialog-content class="dialog-content dialog-loading">
-    <div class="spinner"></div>
+  <mat-dialog-content class="dialog-content">
+    <div class="dialog-loading">
+      <div class="spinner"></div>
+    </div>
   </mat-dialog-content>
 }
 @if (!loading && results) {
