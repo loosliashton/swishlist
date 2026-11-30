@@ -28,7 +28,7 @@ import {
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { BehaviorSubject, filter, firstValueFrom } from 'rxjs';
 import { User } from '../models/user';
-import { List, ListType } from '../models/list';
+import { List, ListType, SearchableListResult } from '../models/list';
 import { Item } from '../models/item';
 import { StorageService } from './storage.service';
 
@@ -379,12 +379,14 @@ export class FirebaseService {
     user: User,
     listName: string,
     type: ListType = 'gift',
+    searchable: boolean = false,
   ): Promise<void> {
     let newList: List = {
       name: listName,
       type,
       creatorID: user.id!,
       items: [],
+      searchable,
       lastModified: new Date().toISOString(),
       ...(user.uid ? { creatorUid: user.uid } : {}),
     };
@@ -407,6 +409,24 @@ export class FirebaseService {
     await this.updateListShortUrl(newList, shortUrl);
     this.cacheList(newList);
     this.patchCurrentUser(user.id!, { lists: updatedLists });
+  }
+
+  async updateListSearchable(
+    listId: string,
+    searchable: boolean,
+  ): Promise<boolean> {
+    try {
+      const listDocRef = doc(db, this.LISTS_COL, listId);
+      await updateDoc(listDocRef, { searchable });
+      const cached = this.listCache.get(listId);
+      if (cached) {
+        this.cacheList({ ...cached, searchable });
+      }
+      return true;
+    } catch (error) {
+      console.error('Error updating list searchable setting:', error);
+      return false;
+    }
   }
 
   async saveList(list: List): Promise<boolean> {
@@ -543,30 +563,20 @@ export class FirebaseService {
   async getListsFromIds(listIds: string[]): Promise<List[]> {
     if (!listIds || listIds.length === 0) return [];
 
-    const chunks = [];
-    // Split the listIds into chunks of 30
-    for (let i = 0; i < listIds.length; i += 30) {
-      chunks.push(listIds.slice(i, i + 30));
-    }
+    const uniqueIds = [...new Set(listIds.filter(Boolean))];
+    const snapshots = await Promise.all(
+      uniqueIds.map((id) => getDoc(doc(db, this.LISTS_COL, id))),
+    );
 
-    const listPromises = chunks.map(async (chunk) => {
-      const q = query(
-        collection(db, this.LISTS_COL),
-        where(documentId(), 'in', chunk),
-      );
-      const querySnapshot = await getDocs(q);
-      return querySnapshot.docs.map((doc) => {
-        const list = doc.data() as List;
-        list.id = doc.id;
+    const listMap = new Map<string, List>();
+    for (const snap of snapshots) {
+      if (snap.exists()) {
+        const list = snap.data() as List;
+        list.id = snap.id;
         this.cacheList(list);
-        return list;
-      });
-    });
-
-    const listsArrays = await Promise.all(listPromises);
-    const allLists = listsArrays.flat();
-
-    const listMap = new Map(allLists.map((list) => [list.id!, list]));
+        listMap.set(snap.id, list);
+      }
+    }
 
     return listIds
       .map((id) => listMap.get(id))
@@ -576,27 +586,21 @@ export class FirebaseService {
   async getUsersFromIds(userIds: string[]): Promise<User[]> {
     if (!userIds || userIds.length === 0) return [];
 
-    const chunks = [];
-    for (let i = 0; i < userIds.length; i += 30) {
-      chunks.push(userIds.slice(i, i + 30));
-    }
+    const uniqueIds = [...new Set(userIds.filter(Boolean))];
+    const snapshots = await Promise.all(
+      uniqueIds.map((id) => getDoc(doc(db, this.USERS_COL, id))),
+    );
 
-    const userPromises = chunks.map(async (chunk) => {
-      const q = query(
-        collection(db, this.USERS_COL),
-        where(documentId(), 'in', chunk),
-      );
-      const querySnapshot = await getDocs(q);
-      return querySnapshot.docs.map((doc) => {
-        const user = doc.data() as User;
-        user.id = doc.id;
+    const users: User[] = [];
+    for (const snap of snapshots) {
+      if (snap.exists()) {
+        const user = snap.data() as User;
+        user.id = snap.id;
         this.cacheUser(user);
-        return user;
-      });
-    });
-
-    const usersArrays = await Promise.all(userPromises);
-    return usersArrays.flat();
+        users.push(user);
+      }
+    }
+    return users;
   }
 
   async getListsWithCreators(
@@ -1057,6 +1061,16 @@ export class FirebaseService {
           `Error Code: ${code}\nMessage: ${message}\nDetails: ${details}`,
         );
       });
+  }
+
+  async searchListsByEmail(email: string): Promise<SearchableListResult[]> {
+    const searchFn = httpsCallable<
+      { email: string },
+      { lists: SearchableListResult[] }
+    >(functions, 'searchListsByEmail');
+
+    const result = await searchFn({ email: email.trim() });
+    return result.data?.lists ?? [];
   }
 
   // Helper Functions

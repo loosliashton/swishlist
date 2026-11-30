@@ -34,6 +34,15 @@
       </button>
     </div>
   </div>
+
+  <div class="privacy-option">
+    <mat-checkbox [(ngModel)]="searchable" color="primary">
+      Allow finding by my email
+    </mat-checkbox>
+    <div class="privacy-hint">
+      Off by default (link-only). You can change this anytime in Share settings.
+    </div>
+  </div>
 </mat-dialog-content>
 <mat-dialog-actions>
   <button mat-button mat-dialog-close>Cancel</button>

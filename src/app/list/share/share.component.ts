@@ -14,6 +14,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 export class ShareComponent {
   shareUrl: string = '';
   list: List;
+  isOwner: boolean = false;
+  searchable: boolean = false;
+  savingSearchable: boolean = false;
   loading: boolean = true;
 
   constructor(
@@ -23,6 +26,8 @@ export class ShareComponent {
     private snackbar: MatSnackBar,
   ) {
     this.list = data.list;
+    this.isOwner = !!data.isOwner;
+    this.searchable = !!this.list?.searchable;
   }
 
   ngOnInit() {
@@ -47,6 +52,37 @@ export class ShareComponent {
         this.shareUrl = `https://swishlist.cc/list/${this.list.id}`;
         this.loading = false;
       });
+  }
+
+  async toggleSearchable(nextValue: boolean) {
+    if (!this.isOwner || !this.list?.id || this.savingSearchable) return;
+    const prevValue = this.searchable;
+    this.searchable = nextValue;
+    this.savingSearchable = true;
+
+    const ok = await this.firebase.updateListSearchable(
+      this.list.id,
+      nextValue,
+    );
+    this.savingSearchable = false;
+
+    if (ok) {
+      this.list.searchable = nextValue;
+      this.snackbar.open(
+        nextValue
+          ? 'People with your email can now find this list.'
+          : 'This list is now link-only.',
+        'Dismiss',
+        { duration: 3000 },
+      );
+    } else {
+      this.searchable = prevValue;
+      this.snackbar.open(
+        'Could not update privacy setting. Please try again.',
+        'Dismiss',
+        { duration: 3000 },
+      );
+    }
   }
 
   copyToClipboard() {

@@ -11,6 +11,16 @@ export interface List {
   creatorUid?: string;
   shortUrl?: string;
   ideas?: string;
+  searchable?: boolean;
   lastModified?: string;
   lastAvailabilityCheckDate?: string; // YYYY-MM-DD in owner's local calendar date
+}
+
+export interface SearchableListResult {
+  id: string;
+  name: string;
+  type: ListType;
+  shortUrl?: string;
+  creatorName: string;
+  lastModified?: string;
 }

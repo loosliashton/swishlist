@@ -1,4 +1,10 @@
 const functions = require('firebase-functions');
+const admin = require('firebase-admin');
+const nodeCrypto = require('crypto');
+
+if (!admin.apps.length) {
+  admin.initializeApp();
+}
 
 // Get suggestions
 const {
@@ -6,12 +12,14 @@ const {
   HarmCategory,
   HarmBlockThreshold,
 } = require('@google/generative-ai');
-const apiKey = functions.config().gemini.key;
-const gemini = new GoogleGenerativeAI(apiKey);
+const apiKey = functions.config().gemini?.key;
+const gemini = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 
-const model = gemini.getGenerativeModel({
-  model: 'gemini-3.5-flash-lite',
-});
+const model = gemini
+  ? gemini.getGenerativeModel({
+      model: 'gemini-3.5-flash-lite',
+    })
+  : null;
 
 const generationConfig = {
   temperature: 1,
@@ -23,6 +31,12 @@ const generationConfig = {
 
 exports.getSuggestions = functions.https.onCall(
   async (data: { list: any }, context: any) => {
+    if (!model) {
+      throw new functions.https.HttpsError(
+        'failed-precondition',
+        'Suggestions service is not configured.',
+      );
+    }
     const listPurpose =
       data.list?.type === 'general' ? 'a list' : 'a gift list';
     const parts = [
@@ -70,5 +84,145 @@ exports.getAmazonLinks = functions.https.onCall(
       keepaUrl,
       affiliateUrl,
     };
+  },
+);
+
+// Search searchable lists by exact email address
+const SEARCH_RATE_LIMIT_MAX = 15;
+const SEARCH_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function normalizeEmail(email: string): string {
+  const clean = (email || '').toLowerCase().trim();
+  const parts = clean.split('@');
+  if (parts.length !== 2) return clean;
+  const [local, domain] = parts;
+  if (domain === 'gmail.com' || domain === 'googlemail.com') {
+    return `${local.replace(/\./g, '')}@gmail.com`;
+  }
+  return clean;
+}
+
+function getRateLimitKey(context: any): string {
+  if (context?.auth?.uid) {
+    return `uid_${nodeCrypto
+      .createHash('sha256')
+      .update(String(context.auth.uid))
+      .digest('hex')
+      .slice(0, 32)}`;
+  }
+  const forwarded = context?.rawRequest?.headers?.['x-forwarded-for'];
+  const rawIp =
+    (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : '') ||
+    context?.rawRequest?.ip ||
+    'unknown';
+  return `ip_${nodeCrypto
+    .createHash('sha256')
+    .update(String(rawIp))
+    .digest('hex')
+    .slice(0, 32)}`;
+}
+
+exports.searchListsByEmail = functions.https.onCall(
+  async (data: { email?: string }, context: any) => {
+    const rawEmail = typeof data?.email === 'string' ? data.email.trim() : '';
+    const cleanEmail = rawEmail.toLowerCase();
+
+    if (!cleanEmail || cleanEmail.length > 254 || !EMAIL_REGEX.test(cleanEmail)) {
+      throw new functions.https.HttpsError(
+        'invalid-argument',
+        'Please enter a valid email address.',
+      );
+    }
+
+    const db = admin.firestore();
+    const now = Date.now();
+    const rateLimitKey = getRateLimitKey(context);
+    const rateLimitRef = db.collection('searchRateLimits').doc(rateLimitKey);
+
+    await db.runTransaction(async (tx: any) => {
+      const snap = await tx.get(rateLimitRef);
+      const existing = snap.exists ? snap.data() : null;
+      const windowStart =
+        existing && typeof existing.windowStart === 'number'
+          ? existing.windowStart
+          : 0;
+      const count =
+        existing && typeof existing.count === 'number' ? existing.count : 0;
+
+      if (now - windowStart < SEARCH_RATE_LIMIT_WINDOW_MS) {
+        if (count >= SEARCH_RATE_LIMIT_MAX) {
+          throw new functions.https.HttpsError(
+            'resource-exhausted',
+            'Too many searches. Please try again in a few minutes.',
+          );
+        }
+        tx.set(
+          rateLimitRef,
+          { windowStart, count: count + 1, updatedAt: now },
+          { merge: true },
+        );
+      } else {
+        tx.set(rateLimitRef, { windowStart: now, count: 1, updatedAt: now });
+      }
+    });
+
+    const normalized = normalizeEmail(cleanEmail);
+    let userSnap = await db
+      .collection('users')
+      .where('normalizedEmail', '==', normalized)
+      .limit(1)
+      .get();
+
+    if (userSnap.empty) {
+      userSnap = await db
+        .collection('users')
+        .where('email', '==', cleanEmail)
+        .limit(1)
+        .get();
+    }
+
+    // Return identical empty result whether user exists or has no searchable lists
+    if (userSnap.empty) {
+      return { lists: [] };
+    }
+
+    const userData = userSnap.docs[0].data() || {};
+    const listIds: string[] = Array.isArray(userData.lists)
+      ? userData.lists.filter((id: unknown) => typeof id === 'string' && id)
+      : [];
+
+    if (!listIds.length) {
+      return { lists: [] };
+    }
+
+    const listDocs: any[] = [];
+    for (let i = 0; i < listIds.length; i += 100) {
+      const chunk = listIds.slice(i, i + 100);
+      const refs = chunk.map((id) => db.collection('lists').doc(id));
+      const docs = await db.getAll(...refs);
+      listDocs.push(...docs);
+    }
+
+    const creatorName =
+      typeof userData.name === 'string' && userData.name.trim()
+        ? userData.name.trim()
+        : 'Swishlist User';
+
+    const lists = listDocs
+      .filter((doc) => doc.exists && doc.data()?.searchable === true)
+      .map((doc) => {
+        const listData = doc.data();
+        return {
+          id: doc.id,
+          name: listData.name || 'Untitled List',
+          type: listData.type === 'general' ? 'general' : 'gift',
+          ...(listData.shortUrl ? { shortUrl: listData.shortUrl } : {}),
+          creatorName,
+          ...(listData.lastModified ? { lastModified: listData.lastModified } : {}),
+        };
+      });
+
+    return { lists };
   },
 );

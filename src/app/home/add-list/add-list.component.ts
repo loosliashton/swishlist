@@ -15,6 +15,7 @@ export class AddListComponent {
   user: User;
   loading: boolean = false;
   listType: ListType = 'gift';
+  searchable: boolean = false;
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: any,
@@ -35,7 +36,12 @@ export class AddListComponent {
     }
 
     this.loading = true;
-    await this.firebase.addList(this.user, trimmedName, this.listType);
+    await this.firebase.addList(
+      this.user,
+      trimmedName,
+      this.listType,
+      this.searchable,
+    );
     this.loading = false;
     this.snackbar.open(`"${trimmedName}" added successfully`, 'Close', {
       duration: 2000,

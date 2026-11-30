@@ -17,6 +17,7 @@ import { User } from 'src/models/user';
 import { FirebaseService } from 'src/services/firebase.service';
 import { AddListComponent } from './add-list/add-list.component';
 import { ChangeNameComponent } from './change-name/change-name.component';
+import { FindListComponent } from './find-list/find-list.component';
 import { GiftSwapComponent } from './gift-swap/gift-swap.component';
 import { RecentListsModalComponent } from '../list/item/recent-lists-modal/recent-lists-modal.component';
 import { RecentListsModalFunctionality } from '../list/item/recent-lists-modal/recent-lists-modal-functionality.enum';
@@ -278,6 +279,13 @@ export class HomeComponent implements OnInit, OnDestroy {
   openHelp() {
     if (!this.helpDialog) return;
     this.dialog.open(this.helpDialog);
+  }
+
+  openFindList() {
+    this.dialog.open(FindListComponent, {
+      width: '440px',
+      maxWidth: '92vw',
+    });
   }
 
   openGiftSwap() {
