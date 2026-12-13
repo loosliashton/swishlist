@@ -1,0 +1,63 @@
+<div class="winter-scene" [class.animating]="animating" aria-hidden="true">
+  <div class="sky-backdrop"></div>
+
+  <div class="parallax-layer layer-far" [style.transform]="farTransform">
+    @for (peak of peaks; track $index) {
+      <div
+        class="peak"
+        [style.left.%]="peak.left"
+        [style.width.%]="peak.width"
+        [style.height.vh]="peak.height"
+      ></div>
+    }
+  </div>
+
+  <div class="parallax-layer layer-mid" [style.transform]="midTransform">
+    <div class="slope-ground"></div>
+    @for (slope of slopes; track $index) {
+      <div
+        [class]="'slope slope-' + slope.tone"
+        [style.left.%]="slope.left"
+        [style.width.%]="slope.width"
+        [style.height.vh]="slope.height"
+      ></div>
+    }
+
+    @for (tree of midPines; track $index) {
+      <div
+        class="pine pine-mid"
+        [style.left.%]="tree.left"
+        [style.bottom.%]="tree.bottom"
+        [style.--scale]="tree.scale"
+      ></div>
+    }
+  </div>
+
+  <div class="parallax-layer layer-fore" [style.transform]="foreTransform">
+    <div class="fore-ground"></div>
+    @for (tree of forePines; track $index) {
+      <div
+        class="pine pine-fore"
+        [style.left.%]="tree.left"
+        [style.bottom.%]="tree.bottom"
+        [style.--scale]="tree.scale"
+      ></div>
+    }
+  </div>
+
+  <div class="snowfall-layer">
+    @for (flake of snowflakes; track $index) {
+      <span
+        class="winter-flake"
+        [style.left.%]="flake.left"
+        [style.--size]="flake.size + 'px'"
+        [style.--opacity]="flake.opacity"
+        [style.--fall-dur]="flake.fallDuration + 's'"
+        [style.--fall-delay]="flake.fallDelay + 's'"
+        [style.--sway-dur]="flake.swayDuration + 's'"
+        [style.--sway-delay]="flake.swayDelay + 's'"
+        [style.--drift]="flake.drift + 'px'"
+      ></span>
+    }
+  </div>
+</div>

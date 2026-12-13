@@ -1,26 +1,12 @@
 <div class="home-container">
+  @if (theme === "christmas") {
+    <app-winter-scene
+      [scrollProgress]="tabProgress"
+      [animating]="tabAnimating"
+    ></app-winter-scene>
+  }
   <div class="snowflakes">
     <div>
-      @if (theme === "christmas") {
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-      }
       @if (theme === "fall") {
         <div class="leaf"></div>
         <div class="leaf"></div>

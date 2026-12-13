@@ -30,6 +30,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { CommonModule } from '@angular/common';
 import { RecentListComponent } from './list/recent-list/recent-list.component';
+import { WinterSceneComponent } from './home/winter-scene/winter-scene.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { ShareTargetComponent } from './share-target/share-target.component';
 import { ShortUrlReceiverComponent } from './short-url-receiver/short-url-receiver.component';
@@ -84,6 +85,7 @@ const routes: Routes = [
     FormsModule,
     CommonModule,
     RecentListComponent,
+    WinterSceneComponent,
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: !isDevMode(),
       // Register the ServiceWorker as soon as the application is stable
