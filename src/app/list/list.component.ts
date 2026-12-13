@@ -37,6 +37,10 @@ export class ListComponent implements OnInit, OnDestroy {
   editing: boolean = false;
   userHasSavedSetting = false;
   animateInteractions: boolean = false;
+  listViewSeq: number = 0;
+  readonly itemLeaveAnimation = (): string =>
+    this.animateInteractions ? 'swish-leave-collapse' : '';
+  private loadedListId: string | null = null;
   private interactionRafId: number | null = null;
   private failedFavicons = new Set<string>();
   private subscriptions: Subscription[] = [];
@@ -151,6 +155,14 @@ export class ListComponent implements OnInit, OnDestroy {
         this.animateInteractions = false;
         const id = params.get('id');
         if (!id) return;
+
+        if (this.loadedListId && this.loadedListId !== id) {
+          this.listViewSeq++;
+          if (typeof window !== 'undefined') {
+            window.scrollTo({ top: 0 });
+          }
+        }
+        this.loadedListId = id;
 
         const { passedList, passedUser } = this.initializeFromState();
 
@@ -462,6 +474,7 @@ export class ListComponent implements OnInit, OnDestroy {
     let copiedSub: Subscription | undefined;
     let editSub: Subscription | undefined;
     let removeSub: Subscription | undefined;
+    let deleteSub: Subscription | undefined;
     if (dialogRef.componentInstance) {
       copiedSub = dialogRef.componentInstance.copiedListEvent.subscribe(
         (listId: string) => {
@@ -476,12 +489,22 @@ export class ListComponent implements OnInit, OnDestroy {
       removeSub = dialogRef.componentInstance.removeItemEvent.subscribe(() => {
         this.removeItemWithoutConfirm(item, itemIndex);
       });
+      deleteSub = dialogRef.componentInstance.deleteItemEvent.subscribe(() => {
+        const resolvedIndex =
+          typeof itemIndex === 'number'
+            ? itemIndex
+            : (this.list?.items?.indexOf(item) ?? -1);
+        if (resolvedIndex !== -1) {
+          this.deleteItem(resolvedIndex);
+        }
+      });
     }
 
     dialogRef.afterClosed().subscribe((result) => {
       if (copiedSub) copiedSub.unsubscribe();
       if (editSub) editSub.unsubscribe();
       if (removeSub) removeSub.unsubscribe();
+      if (deleteSub) deleteSub.unsubscribe();
       if (result) this.saveItemsOnly();
     });
   }

@@ -28,6 +28,7 @@ export class ItemComponent {
   @Output() copiedListEvent = new EventEmitter<string>();
   @Output() editItemEvent = new EventEmitter<void>();
   @Output() removeItemEvent = new EventEmitter<void>();
+  @Output() deleteItemEvent = new EventEmitter<void>();
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: any,
@@ -69,6 +70,12 @@ export class ItemComponent {
 
   onEditItem() {
     this.editItemEvent.emit();
+    this.dialogRef.close();
+  }
+
+  onDeleteItem() {
+    if (!this.isOwner) return;
+    this.deleteItemEvent.emit();
     this.dialogRef.close();
   }
 

@@ -1,10 +1,11 @@
-<h4
-  class="center pad-top"
-  animate.enter="swish-list-enter"
-  [style.--enter-delay]="'0ms'"
->
-  {{ creator?.name }}
-</h4>
+@for (viewSeq of [listViewSeq]; track viewSeq) {
+  <h4
+    class="center pad-top"
+    animate.enter="swish-list-enter"
+    [style.--enter-delay]="'0ms'"
+  >
+    {{ creator?.name }}
+  </h4>
 @if (!editing) {
   <h1
     class="center header pad-top"
@@ -205,7 +206,7 @@
             <div
               class="list-item-card"
               animate.enter="swish-enter-card"
-              animate.leave="swish-leave-collapse"
+              [animate.leave]="itemLeaveAnimation"
               [style.--enter-base]="animateInteractions ? '0ms' : '65ms'"
               [style.--stagger-i]="animateInteractions ? 0 : (i < 8 ? i : 8)"
               cdkDrag
@@ -315,6 +316,7 @@
       }
     }
   </div>
+}
 }
 
 <div class="floating-control" animate.enter="swish-bar-enter">

@@ -53,6 +53,18 @@
           <span>Check availability (buying myself)</span>
         </button>
       }
+      @if (isOwner) {
+        <div class="swish-menu-divider"></div>
+        <button
+          type="button"
+          mat-menu-item
+          class="delete-menu-item swish-menu-item--danger"
+          (click)="onDeleteItem()"
+        >
+          <i class="fa-solid fa-trash-can swish-menu-icon"></i>
+          <span>Delete</span>
+        </button>
+      }
     </mat-menu>
     <button
       type="button"

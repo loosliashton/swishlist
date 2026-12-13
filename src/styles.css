@@ -391,6 +391,11 @@ body.fall-theme {
   color: var(--brand-primary);
 }
 
+.swish-menu-item--danger,
+.swish-menu-item--danger .swish-menu-icon {
+  color: #d32f2f;
+}
+
 .swish-menu-check {
   margin-left: auto;
   padding-left: 16px;
