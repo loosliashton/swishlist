@@ -43,6 +43,21 @@ export class ItemComponent {
     this.isOwner = !!data.isOwner;
   }
 
+  get hasPrimaryAction(): boolean {
+    return (
+      (!this.isGeneralList && this.spoilers) ||
+      (this.isGeneralList && this.isOwner)
+    );
+  }
+
+  get hasSecondaryActions(): boolean {
+    return this.isOwner || !!this.item.camelUrl;
+  }
+
+  get hasActions(): boolean {
+    return this.hasPrimaryAction || this.hasSecondaryActions;
+  }
+
   onFaviconError() {
     this.faviconUrl = null;
   }

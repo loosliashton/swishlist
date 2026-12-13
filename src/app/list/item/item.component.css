@@ -6,6 +6,10 @@
   padding: 16px 16px 8px 24px;
 }
 
+.item-dialog-header:last-child {
+  padding-bottom: 16px;
+}
+
 .item-title {
   margin: 0;
   padding: 0;
@@ -98,6 +102,10 @@
 @media (max-width: 600px) {
   .item-dialog-header {
     padding: 14px 12px 6px 20px;
+  }
+
+  .item-dialog-header:last-child {
+    padding-bottom: 14px;
   }
 
   .item-actions {

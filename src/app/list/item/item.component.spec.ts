@@ -11,19 +11,22 @@ import {
 import { of } from 'rxjs';
 
 import { ItemComponent } from './item.component';
+import { RecentListsModalComponent } from './recent-lists-modal/recent-lists-modal.component';
+import { RecentListsModalFunctionality } from './recent-lists-modal/recent-lists-modal-functionality.enum';
 import { RevealPurchaseComponent } from './reveal-purchase/reveal-purchase.component';
 
 describe('ItemComponent', () => {
   let dialogSpy: jasmine.SpyObj<MatDialog>;
   let dialogRefSpy: jasmine.SpyObj<MatDialogRef<ItemComponent>>;
+  let activeFixture: ComponentFixture<ItemComponent> | null = null;
 
   function createComponent(
     dataOverrides: Record<string, any> = {},
-    revealDialogResult: 'remove' | undefined = undefined,
+    dialogResult: any = undefined,
   ) {
     dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
     dialogSpy.open.and.returnValue({
-      afterClosed: () => of(revealDialogResult),
+      afterClosed: () => of(dialogResult),
     } as any);
     dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
     const data = {
@@ -58,15 +61,18 @@ describe('ItemComponent', () => {
 
     const fixture: ComponentFixture<ItemComponent> =
       TestBed.createComponent(ItemComponent);
+    activeFixture = fixture;
     fixture.detectChanges();
     return { fixture, component: fixture.componentInstance, data };
   }
 
   afterEach(() => {
+    activeFixture?.destroy();
+    activeFixture = null;
     TestBed.resetTestingModule();
   });
 
-  it('should render 3-dot menu button for owner on a gift list and open RevealPurchaseComponent from menu', () => {
+  it('should render 3-dot menu button for owner on a gift list with Copy to list and RevealPurchaseComponent options', () => {
     const { fixture, data } = createComponent({
       isOwner: true,
       isGeneralList: false,
@@ -78,6 +84,11 @@ describe('ItemComponent', () => {
 
     moreBtn!.click();
     fixture.detectChanges();
+
+    const copyItem: HTMLButtonElement | null =
+      document.querySelector('.copy-menu-item');
+    expect(copyItem).toBeTruthy();
+    expect(copyItem?.textContent).toContain('Copy to list');
 
     const menuItem: HTMLButtonElement | null =
       document.querySelector('.reveal-menu-item');
@@ -97,6 +108,46 @@ describe('ItemComponent', () => {
       width: '90vw',
       maxWidth: '420px',
     });
+    expect(
+      fixture.nativeElement.querySelector('.item-actions .fa-copy'),
+    ).toBeNull();
+    expect(dialogRefSpy.close).not.toHaveBeenCalled();
+  });
+
+  it('should open RecentListsModalComponent from 3-dot menu Copy to list item and emit copiedListEvent', () => {
+    const { fixture, component, data } = createComponent(
+      { isOwner: false, isGeneralList: false },
+      'target-list-1',
+    );
+    const copiedSpy = jasmine.createSpy('copiedListEvent');
+    component.copiedListEvent.subscribe(copiedSpy);
+
+    expect(
+      fixture.nativeElement.querySelector('[aria-label="Copy To List"]'),
+    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.fa-copy')).toBeNull();
+
+    const moreBtn: HTMLButtonElement | null =
+      fixture.nativeElement.querySelector('.more-options-btn');
+    expect(moreBtn).toBeTruthy();
+
+    moreBtn!.click();
+    fixture.detectChanges();
+
+    const copyItem: HTMLButtonElement | null =
+      document.querySelector('.copy-menu-item');
+    expect(copyItem).toBeTruthy();
+
+    copyItem!.click();
+
+    expect(dialogSpy.open).toHaveBeenCalledWith(RecentListsModalComponent, {
+      data: {
+        item: data.item,
+        functionality: RecentListsModalFunctionality.CopyItemToList,
+      },
+      width: '600px',
+    });
+    expect(copiedSpy).toHaveBeenCalledWith('target-list-1');
     expect(dialogRefSpy.close).not.toHaveBeenCalled();
   });
 
@@ -114,24 +165,84 @@ describe('ItemComponent', () => {
     expect(dialogRefSpy.close).toHaveBeenCalledTimes(1);
   });
 
-  it('should not render 3-dot menu button for non-owners', () => {
+  it('should render 3-dot menu button with Copy to list but hide availability check for non-owners', () => {
     const { fixture } = createComponent({
       isOwner: false,
       isGeneralList: false,
     });
 
-    const moreBtn = fixture.nativeElement.querySelector('.more-options-btn');
-    expect(moreBtn).toBeNull();
+    const moreBtn: HTMLButtonElement | null =
+      fixture.nativeElement.querySelector('.more-options-btn');
+    expect(moreBtn).toBeTruthy();
+
+    moreBtn!.click();
+    fixture.detectChanges();
+
+    expect(document.querySelector('.copy-menu-item')).toBeTruthy();
+    expect(document.querySelector('.reveal-menu-item')).toBeNull();
   });
 
-  it('should not render 3-dot menu button on general lists', () => {
+  it('should render 3-dot menu button with Copy to list but hide availability check on general lists', () => {
     const { fixture } = createComponent({
       isOwner: true,
       isGeneralList: true,
     });
 
-    const moreBtn = fixture.nativeElement.querySelector('.more-options-btn');
-    expect(moreBtn).toBeNull();
+    const moreBtn: HTMLButtonElement | null =
+      fixture.nativeElement.querySelector('.more-options-btn');
+    expect(moreBtn).toBeTruthy();
+
+    moreBtn!.click();
+    fixture.detectChanges();
+
+    expect(document.querySelector('.copy-menu-item')).toBeTruthy();
+    expect(document.querySelector('.reveal-menu-item')).toBeNull();
+  });
+
+  it('should omit footer actions container when no primary or secondary actions apply', () => {
+    const { fixture } = createComponent({
+      isOwner: false,
+      isGeneralList: false,
+      spoilers: false,
+    });
+
+    expect(fixture.nativeElement.querySelector('.item-actions')).toBeNull();
+  });
+
+  it('should render primary action without empty secondary-actions wrapper when only spoilers apply', () => {
+    const { fixture } = createComponent({
+      isOwner: false,
+      isGeneralList: false,
+      spoilers: true,
+    });
+
+    expect(fixture.nativeElement.querySelector('.item-actions')).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelector('.primary-action-btn'),
+    ).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelector('.secondary-actions'),
+    ).toBeNull();
+  });
+
+  it('should render footer actions when camelUrl is set even for non-owners without spoilers', () => {
+    const { fixture } = createComponent({
+      isOwner: false,
+      isGeneralList: false,
+      spoilers: false,
+      item: {
+        name: 'Board Game',
+        url: 'https://www.amazon.com/dp/B001',
+        camelUrl: 'https://camelcamelcamel.com/product/B001',
+        purchased: false,
+        details: '',
+      },
+    });
+
+    expect(fixture.nativeElement.querySelector('.item-actions')).toBeTruthy();
+    expect(
+      fixture.nativeElement.querySelector('.secondary-actions'),
+    ).toBeTruthy();
   });
 
   it('should render item favicon when item has a valid URL and hide it on error', () => {
