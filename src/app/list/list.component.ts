@@ -36,6 +36,12 @@ export class ListComponent implements OnInit, OnDestroy {
   savingBookmark: boolean = false;
   editing: boolean = false;
   userHasSavedSetting = false;
+  animateInteractions: boolean = false;
+  listViewSeq: number = 0;
+  readonly itemLeaveAnimation = (): string =>
+    this.animateInteractions ? 'swish-leave-collapse' : '';
+  private loadedListId: string | null = null;
+  private interactionRafId: number | null = null;
   private failedFavicons = new Set<string>();
   private subscriptions: Subscription[] = [];
 
@@ -145,12 +151,57 @@ export class ListComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       }),
       this.route.paramMap.subscribe(async (params) => {
-        this.loading = true;
         this.editing = false;
+        this.animateInteractions = false;
         const id = params.get('id');
         if (!id) return;
 
+        if (this.loadedListId && this.loadedListId !== id) {
+          this.listViewSeq++;
+          if (typeof window !== 'undefined') {
+            window.scrollTo({ top: 0 });
+          }
+        }
+        this.loadedListId = id;
+
         const { passedList, passedUser } = this.initializeFromState();
+
+        if (
+          passedList &&
+          passedList.id === id &&
+          passedUser &&
+          passedUser.id === passedList.creatorID &&
+          this.firebase.isAuthReady
+        ) {
+          this.list = passedList;
+          this.creator = passedUser;
+          this.currentUser = this.firebase.currentUser;
+          this.firebase.cacheList(this.list);
+          this.firebase.cacheUser(this.creator);
+
+          if (
+            !this.isGiftList ||
+            this.isOwner ||
+            this.firebase.hasSpoilerChoice(id)
+          ) {
+            if (!this.isGiftList || this.isOwner) {
+              this.spoilers = false;
+              this.userHasSavedSetting = false;
+            } else {
+              this.spoilers = this.firebase.getSpoilerChoice(id)!;
+              this.userHasSavedSetting =
+                this.checkIfUserHasSavedSpoilerSetting();
+              this.maybePromptSignInForNoSpoilers();
+            }
+            this.titleService.setTitle(`${this.creator?.name}'s List`);
+            void this.firebase.addRecentList(id);
+            this.loading = false;
+            this.enableInteractionsAfterPaint();
+            return;
+          }
+        }
+
+        this.loading = true;
 
         await Promise.all([
           this.loadList(id, passedList),
@@ -158,6 +209,7 @@ export class ListComponent implements OnInit, OnDestroy {
         ]);
         if (!this.list) {
           this.loading = false;
+          this.enableInteractionsAfterPaint();
           this.cdr.detectChanges();
           return;
         }
@@ -172,13 +224,38 @@ export class ListComponent implements OnInit, OnDestroy {
         await this.manageSpoilerSettings(id);
 
         this.loading = false;
+        this.enableInteractionsAfterPaint();
         this.cdr.detectChanges();
       }),
     );
   }
 
   ngOnDestroy() {
+    if (
+      this.interactionRafId !== null &&
+      typeof cancelAnimationFrame === 'function'
+    ) {
+      cancelAnimationFrame(this.interactionRafId);
+      this.interactionRafId = null;
+    }
     this.subscriptions.forEach((sub) => sub.unsubscribe());
+  }
+
+  private enableInteractionsAfterPaint() {
+    if (
+      this.interactionRafId !== null &&
+      typeof cancelAnimationFrame === 'function'
+    ) {
+      cancelAnimationFrame(this.interactionRafId);
+    }
+    if (typeof requestAnimationFrame === 'function') {
+      this.interactionRafId = requestAnimationFrame(() => {
+        this.interactionRafId = null;
+        this.animateInteractions = true;
+      });
+    } else {
+      this.animateInteractions = true;
+    }
   }
 
   private initializeFromState(): { passedList: List; passedUser: User } {
@@ -231,6 +308,13 @@ export class ListComponent implements OnInit, OnDestroy {
       this.spoilers = await this.openSpoilerPrompt();
     }
 
+    this.maybePromptSignInForNoSpoilers();
+
+    // Check if user has saved a spoiler setting for this list
+    this.userHasSavedSetting = this.checkIfUserHasSavedSpoilerSetting();
+  }
+
+  private maybePromptSignInForNoSpoilers() {
     if (!this.currentUser && !this.spoilers) {
       const snack = this.snackbar.open(
         'Sign in with Google to edit your list',
@@ -245,9 +329,6 @@ export class ListComponent implements OnInit, OnDestroy {
         }
       });
     }
-
-    // Check if user has saved a spoiler setting for this list
-    this.userHasSavedSetting = this.checkIfUserHasSavedSpoilerSetting();
   }
 
   async getList(id: string) {
@@ -393,6 +474,7 @@ export class ListComponent implements OnInit, OnDestroy {
     let copiedSub: Subscription | undefined;
     let editSub: Subscription | undefined;
     let removeSub: Subscription | undefined;
+    let deleteSub: Subscription | undefined;
     if (dialogRef.componentInstance) {
       copiedSub = dialogRef.componentInstance.copiedListEvent.subscribe(
         (listId: string) => {
@@ -407,12 +489,22 @@ export class ListComponent implements OnInit, OnDestroy {
       removeSub = dialogRef.componentInstance.removeItemEvent.subscribe(() => {
         this.removeItemWithoutConfirm(item, itemIndex);
       });
+      deleteSub = dialogRef.componentInstance.deleteItemEvent.subscribe(() => {
+        const resolvedIndex =
+          typeof itemIndex === 'number'
+            ? itemIndex
+            : (this.list?.items?.indexOf(item) ?? -1);
+        if (resolvedIndex !== -1) {
+          this.deleteItem(resolvedIndex);
+        }
+      });
     }
 
     dialogRef.afterClosed().subscribe((result) => {
       if (copiedSub) copiedSub.unsubscribe();
       if (editSub) editSub.unsubscribe();
       if (removeSub) removeSub.unsubscribe();
+      if (deleteSub) deleteSub.unsubscribe();
       if (result) this.saveItemsOnly();
     });
   }

@@ -1,6 +1,7 @@
 .home-logo {
   height: 3rem;
   filter: var(--theme-logo-filter);
+  transition: filter 250ms ease;
 }
 
 .auth-actions {
@@ -49,6 +50,7 @@
   font-size: 16px;
   font-weight: 500;
   color: var(--theme-greeting-color);
+  transition: color 250ms ease;
 }
 
 .quick-actions-row {
@@ -111,11 +113,17 @@
   gap: 6px;
   cursor: pointer;
   color: #555;
-  transition: color 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    color 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 120ms ease;
 }
 
 .tab-btn:hover {
   color: #000;
+}
+
+.tab-btn:active {
+  transform: scale(0.94);
 }
 
 .tab-btn i {
@@ -130,6 +138,10 @@
 
 .tab-btn.active {
   color: var(--theme-tab-active-color);
+}
+
+.tab-btn.active i {
+  animation: swish-pop 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dashboard-columns {
@@ -178,6 +190,7 @@
   margin-bottom: 14px;
   padding: 0 4px 10px 4px;
   border-bottom: 1.5px solid var(--theme-header-divider);
+  transition: border-color 250ms ease;
   box-sizing: border-box;
 }
 
@@ -192,6 +205,7 @@
   letter-spacing: -0.02em;
   line-height: 1.2;
   color: var(--theme-title-color);
+  transition: color 250ms ease;
 }
 
 .column-title-icon {
@@ -205,6 +219,9 @@
   font-size: 13px;
   background-color: var(--theme-header-icon-bg);
   color: var(--theme-header-icon-color);
+  transition:
+    background-color 250ms ease,
+    color 250ms ease;
 }
 
 .empty-column-text {
@@ -212,6 +229,7 @@
   color: var(--theme-muted-text);
   margin: 12px 0;
   font-size: 15px;
+  transition: color 250ms ease;
 }
 
 @media (min-width: 992px) {
@@ -253,6 +271,7 @@
   margin: 10px;
   text-align: center;
   color: var(--theme-explain-text);
+  transition: color 250ms ease;
 }
 
 .lists {
@@ -269,7 +288,7 @@
   display: block;
 }
 
-/* Seasonal particle animations (Christmas & Fall) */
+/* Seasonal particle animations (Fall) */
 
 @keyframes particle-fall {
   0% {
@@ -277,16 +296,6 @@
   }
   100% {
     top: 100%;
-  }
-}
-
-@keyframes snowflakes-shake {
-  0%,
-  100% {
-    transform: translateX(0px);
-  }
-  50% {
-    transform: translateX(80px);
   }
 }
 
@@ -302,23 +311,13 @@
   }
 }
 
-.snowflake,
 .leaf {
   position: fixed;
   top: -10%;
   z-index: 9999;
   user-select: none;
+  pointer-events: none;
   cursor: default;
-}
-
-.snowflake {
-  height: 5px;
-  width: 5px;
-  border-radius: 50%;
-  background-color: white;
-  animation:
-    particle-fall 10s linear infinite,
-    snowflakes-shake 3s ease-in-out infinite;
 }
 
 .leaf {
@@ -348,47 +347,38 @@
   background-color: #8b4513;
 }
 
-.snowflake:nth-of-type(1),
 .leaf:nth-of-type(1) {
   left: 10%;
   animation-delay: 1s, 1s;
 }
-.snowflake:nth-of-type(2),
 .leaf:nth-of-type(2) {
   left: 20%;
   animation-delay: 6s, 0.5s;
 }
-.snowflake:nth-of-type(3),
 .leaf:nth-of-type(3) {
   left: 30%;
   animation-delay: 4s, 2s;
 }
-.snowflake:nth-of-type(4),
 .leaf:nth-of-type(4) {
   left: 40%;
   animation-delay: 2s, 2s;
 }
-.snowflake:nth-of-type(5),
 .leaf:nth-of-type(5) {
   left: 50%;
   animation-delay: 8s, 3s;
 }
-.snowflake:nth-of-type(6),
 .leaf:nth-of-type(6) {
   left: 60%;
   animation-delay: 6s, 2s;
 }
-.snowflake:nth-of-type(7),
 .leaf:nth-of-type(7) {
   left: 70%;
   animation-delay: 2.5s, 1s;
 }
-.snowflake:nth-of-type(8),
 .leaf:nth-of-type(8) {
   left: 80%;
   animation-delay: 1s, 0s;
 }
-.snowflake:nth-of-type(9),
 .leaf:nth-of-type(9) {
   left: 90%;
   animation-delay: 3s, 1.5s;
@@ -422,7 +412,7 @@
   padding-top: env(safe-area-inset-top, 0px);
   display: flex;
   flex-direction: column;
-  background: var(--theme-bg);
+  background-color: transparent;
 }
 
 .home-container::before {
@@ -431,7 +421,7 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--theme-bg);
+  background-color: transparent;
 }
 
 .home-container .spinner {
@@ -440,6 +430,8 @@
 }
 
 .snowflakes {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -460,4 +452,21 @@
 
 .footer-link:hover {
   text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-btn.active i {
+    animation: none;
+  }
+
+  .home-logo,
+  .greeting-text,
+  .column-header,
+  .column-title,
+  .column-title-icon,
+  .empty-column-text,
+  .explain-text,
+  .tab-btn {
+    transition-duration: 0.01ms !important;
+  }
 }

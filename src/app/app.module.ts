@@ -1,6 +1,6 @@
 import { NgModule, provideZoneChangeDetection, isDevMode } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { RouterModule, Routes } from '@angular/router';
+import { RouterModule, Routes, provideRouter } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { AppComponent } from './app.component';
@@ -30,6 +30,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { CommonModule } from '@angular/common';
 import { RecentListComponent } from './list/recent-list/recent-list.component';
+import { WinterSceneComponent } from './home/winter-scene/winter-scene.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { ShareTargetComponent } from './share-target/share-target.component';
 import { ShortUrlReceiverComponent } from './short-url-receiver/short-url-receiver.component';
@@ -66,7 +67,7 @@ const routes: Routes = [
   ],
   imports: [
     BrowserModule,
-    RouterModule.forRoot(routes),
+    RouterModule,
     FormsModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -84,6 +85,7 @@ const routes: Routes = [
     FormsModule,
     CommonModule,
     RecentListComponent,
+    WinterSceneComponent,
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: !isDevMode(),
       // Register the ServiceWorker as soon as the application is stable
@@ -91,7 +93,7 @@ const routes: Routes = [
       registrationStrategy: 'registerWhenStable:30000',
     }),
   ],
-  providers: [provideZoneChangeDetection()],
+  providers: [provideZoneChangeDetection(), provideRouter(routes)],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

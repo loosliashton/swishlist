@@ -1,26 +1,14 @@
 <div class="home-container">
+  @if (theme === "christmas") {
+    <app-winter-scene
+      animate.enter="swish-scene-enter"
+      animate.leave="swish-fade-out"
+      [scrollProgress]="tabProgress"
+      [animating]="tabAnimating"
+    ></app-winter-scene>
+  }
   <div class="snowflakes">
     <div>
-      @if (theme === "christmas") {
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-        <div class="snowflake"></div>
-      }
       @if (theme === "fall") {
         <div class="leaf"></div>
         <div class="leaf"></div>
@@ -38,7 +26,7 @@
         <div class="leaf"></div>
         <div class="leaf"></div>
       }
-      <div class="header">
+      <div class="header" animate.enter="swish-drop-in">
         <button
           type="button"
           class="swish-icon-btn header-menu-btn"
@@ -152,7 +140,7 @@
         <div class="spinner"></div>
       </div>
     } @else if (currentUser) {
-      <div class="tabs-bar">
+      <div class="tabs-bar" animate.enter="swish-bar-enter">
         <div
           class="tab-indicator"
           [class.animating]="tabAnimating"
@@ -195,7 +183,11 @@
         (wheel)="cancelScrollAnimation()"
       >
         <section class="dashboard-column">
-          <div class="column-header">
+          <div
+            class="column-header"
+            animate.enter="swish-drop-in"
+            [style.--enter-base]="'35ms'"
+          >
             <h3 class="column-title">
               <span class="column-title-icon">
                 <i class="fa-solid fa-list-ul"></i>
@@ -218,6 +210,10 @@
           } @else {
             @for (list of myLists; track list.id) {
               <app-recent-list
+                animate.enter="swish-drop-in"
+                animate.leave="swish-leave-collapse"
+                [style.--enter-base]="'55ms'"
+                [style.--stagger-i]="$index < 6 ? $index : 6"
                 [list]="list"
                 [creator]="isGiftList(list) ? 'Gift List' : 'General List'"
                 [showDeleteButton]="true"
@@ -226,13 +222,23 @@
                 (deleteClicked)="deleteMyList($event.list, $event.event)"
               ></app-recent-list>
             } @empty {
-              <p class="empty-column-text">No lists created yet.</p>
+              <p
+                class="empty-column-text"
+                animate.enter="swish-drop-in"
+                [style.--enter-base]="'55ms'"
+              >
+                No lists created yet.
+              </p>
             }
           }
         </section>
 
         <section class="dashboard-column">
-          <div class="column-header">
+          <div
+            class="column-header"
+            animate.enter="swish-drop-in"
+            [style.--enter-base]="'35ms'"
+          >
             <h3 class="column-title">
               <span class="column-title-icon">
                 <i class="fa-solid fa-bookmark"></i>
@@ -255,6 +261,10 @@
           } @else {
             @for (item of savedListItems; track item.list.id) {
               <app-recent-list
+                animate.enter="swish-drop-in"
+                animate.leave="swish-leave-collapse"
+                [style.--enter-base]="'55ms'"
+                [style.--stagger-i]="$index < 6 ? $index : 6"
                 [list]="item.list"
                 [creator]="item.creator?.name || 'Unknown User'"
                 [showDeleteButton]="true"
@@ -262,13 +272,23 @@
                 (deleteClicked)="unsaveList($event.list, $event.event)"
               ></app-recent-list>
             } @empty {
-              <p class="empty-column-text">No saved lists yet.</p>
+              <p
+                class="empty-column-text"
+                animate.enter="swish-drop-in"
+                [style.--enter-base]="'55ms'"
+              >
+                No saved lists yet.
+              </p>
             }
           }
         </section>
 
         <section class="dashboard-column">
-          <div class="column-header">
+          <div
+            class="column-header"
+            animate.enter="swish-drop-in"
+            [style.--enter-base]="'35ms'"
+          >
             <h3 class="column-title">
               <span class="column-title-icon">
                 <i class="fa-solid fa-clock-rotate-left"></i>
@@ -283,6 +303,10 @@
           } @else {
             @for (item of visibleRecentListItems; track item.list.id) {
               <app-recent-list
+                animate.enter="swish-drop-in"
+                animate.leave="swish-leave-collapse"
+                [style.--enter-base]="'55ms'"
+                [style.--stagger-i]="$index < 6 ? $index : 6"
                 [list]="item.list"
                 [creator]="item.creator?.name || 'Unknown User'"
                 [showDeleteButton]="true"
@@ -290,7 +314,13 @@
                 (deleteClicked)="removeList($event.list, $event.event)"
               ></app-recent-list>
             } @empty {
-              <p class="empty-column-text">No recently viewed lists.</p>
+              <p
+                class="empty-column-text"
+                animate.enter="swish-drop-in"
+                [style.--enter-base]="'55ms'"
+              >
+                No recently viewed lists.
+              </p>
             }
           }
         </section>
@@ -302,7 +332,11 @@
         </div>
       } @else if (recentListItems.length) {
         <div class="lists center pad-top">
-          <div class="column-header">
+          <div
+            class="column-header"
+            animate.enter="swish-drop-in"
+            [style.--enter-base]="'35ms'"
+          >
             <h3 class="column-title">
               <span class="column-title-icon">
                 <i class="fa-solid fa-clock-rotate-left"></i>
@@ -312,6 +346,10 @@
           </div>
           @for (item of recentListItems; track item.list.id) {
             <app-recent-list
+              animate.enter="swish-drop-in"
+              animate.leave="swish-leave-collapse"
+              [style.--enter-base]="'55ms'"
+              [style.--stagger-i]="$index < 6 ? $index : 6"
               [list]="item.list"
               [creator]="item.creator?.name || 'Unknown User'"
               [showDeleteButton]="true"

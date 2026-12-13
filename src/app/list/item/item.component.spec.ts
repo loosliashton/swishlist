@@ -165,7 +165,7 @@ describe('ItemComponent', () => {
     expect(dialogRefSpy.close).toHaveBeenCalledTimes(1);
   });
 
-  it('should render 3-dot menu button with Copy to list but hide availability check for non-owners', () => {
+  it('should render 3-dot menu button with Copy to list but hide availability check and Delete for non-owners', () => {
     const { fixture } = createComponent({
       isOwner: false,
       isGeneralList: false,
@@ -180,9 +180,10 @@ describe('ItemComponent', () => {
 
     expect(document.querySelector('.copy-menu-item')).toBeTruthy();
     expect(document.querySelector('.reveal-menu-item')).toBeNull();
+    expect(document.querySelector('.delete-menu-item')).toBeNull();
   });
 
-  it('should render 3-dot menu button with Copy to list but hide availability check on general lists', () => {
+  it('should render 3-dot menu button with Copy to list and Delete, and hide availability check on general lists for owners', () => {
     const { fixture } = createComponent({
       isOwner: true,
       isGeneralList: true,
@@ -197,6 +198,32 @@ describe('ItemComponent', () => {
 
     expect(document.querySelector('.copy-menu-item')).toBeTruthy();
     expect(document.querySelector('.reveal-menu-item')).toBeNull();
+    const deleteItem: HTMLButtonElement | null =
+      document.querySelector('.delete-menu-item');
+    expect(deleteItem).toBeTruthy();
+    expect(deleteItem?.textContent).toContain('Delete');
+  });
+
+  it('should emit deleteItemEvent and close dialog when owner clicks Delete in 3-dot menu', () => {
+    const { fixture, component } = createComponent({
+      isOwner: true,
+      isGeneralList: false,
+    });
+    const deleteSpy = jasmine.createSpy('deleteItemEvent');
+    component.deleteItemEvent.subscribe(deleteSpy);
+
+    const moreBtn: HTMLButtonElement | null =
+      fixture.nativeElement.querySelector('.more-options-btn');
+    moreBtn!.click();
+    fixture.detectChanges();
+
+    const deleteItem: HTMLButtonElement | null =
+      document.querySelector('.delete-menu-item');
+    expect(deleteItem).toBeTruthy();
+    deleteItem!.click();
+
+    expect(deleteSpy).toHaveBeenCalledTimes(1);
+    expect(dialogRefSpy.close).toHaveBeenCalledTimes(1);
   });
 
   it('should omit footer actions container when no primary or secondary actions apply', () => {

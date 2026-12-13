@@ -90,6 +90,10 @@ export class FirebaseService {
     return this.currentUserSubject.value;
   }
 
+  get isAuthReady(): boolean {
+    return this.authReadySubject.value;
+  }
+
   async waitForAuthReady(): Promise<User | null> {
     if (!this.authReadySubject.value) {
       await firstValueFrom(this.authReady$.pipe(filter((ready) => ready)));

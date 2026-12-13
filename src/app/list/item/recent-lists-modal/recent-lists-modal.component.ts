@@ -70,8 +70,46 @@ export class RecentListsModalComponent implements OnInit {
   }
 
   async ngOnInit() {
-    this.loading = true;
     this.needsAuth = false;
+
+    if (this.firebase.isAuthReady) {
+      const cachedUser = this.firebase.currentUser;
+      if (this.isNavigateMode) {
+        const sortedIds = this.firebase
+          .getSortedRecentListIds(cachedUser)
+          .filter((id) => id !== this.currentListId);
+        if (!sortedIds.length) {
+          this.recentListItems = [];
+          this.loading = false;
+        } else {
+          const topIds = sortedIds.slice(0, 10);
+          const cachedItems = this.firebase.getCachedListsWithCreators(topIds);
+          if (cachedItems) {
+            this.recentListItems = cachedItems;
+            this.loading = false;
+          } else {
+            this.loading = true;
+          }
+        }
+      } else if (!cachedUser) {
+        this.needsAuth = true;
+        this.loading = false;
+        return;
+      } else {
+        const cachedLists = this.firebase.getCachedLists(cachedUser, false);
+        if (cachedLists) {
+          this.recentListItems = cachedLists.map((list) => ({
+            list,
+            creator: cachedUser,
+          }));
+          this.loading = false;
+        } else {
+          this.loading = true;
+        }
+      }
+    } else {
+      this.loading = true;
+    }
 
     const user = await this.firebase.waitForAuthReady();
 
