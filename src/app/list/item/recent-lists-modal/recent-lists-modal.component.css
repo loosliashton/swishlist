@@ -1,6 +1,8 @@
 .lists {
   display: flex;
   flex-direction: column;
+  padding-top: 4px;
+  transition: opacity 0.2s ease;
 }
 
 .sign-in-row {

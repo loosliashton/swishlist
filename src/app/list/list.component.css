@@ -38,7 +38,9 @@
   justify-content: space-between;
   width: 100%;
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-  transition: background-color 0.2s;
+  transition:
+    background-color 0.2s ease,
+    transform 0.12s ease;
 }
 
 .list-item-card:last-child {
@@ -47,6 +49,11 @@
 
 .list-item-card:hover {
   background-color: #f9f9f9;
+}
+
+.list-item-card:not(.editing):active {
+  background-color: #f0edf8;
+  transform: scale(0.99);
 }
 
 .list-item-card.editing {
@@ -123,18 +130,24 @@
   color: var(--brand-primary-dark);
 }
 
+.classification-btn:active {
+  transform: scale(0.96);
+}
+
 .item-favicon {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
   border-radius: 3px;
   object-fit: contain;
+  transition: opacity 0.22s ease;
 }
 
 .item-name {
   font-size: 18px;
   font-weight: 500;
   color: #333;
+  transition: color 0.22s ease;
 }
 
 .item-actions {
@@ -189,6 +202,10 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
+.top-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 .combined-actions {
   display: flex;
   align-items: center;
@@ -212,11 +229,17 @@
   cursor: pointer;
   font-weight: 500;
   font-size: 16px;
-  transition: background-color 0.2s;
+  transition:
+    background-color 0.2s ease,
+    transform 0.12s ease;
 }
 
 .action-bar-btn:hover {
   background-color: rgba(0, 0, 0, 0.05);
+}
+
+.action-bar-btn:active {
+  transform: scale(0.96);
 }
 
 .action-divider {
@@ -226,8 +249,15 @@
   margin: 0 5px;
 }
 
+.action-bar-btn i {
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
 .action-bar-btn:hover i {
   color: var(--brand-primary);
+  transform: scale(1.12);
 }
 
 .ideas {
@@ -335,6 +365,10 @@
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
 }
 
+.control-btn:active {
+  transform: scale(0.95);
+}
+
 .control-btn i {
   font-size: 1.1rem;
 }
@@ -353,5 +387,17 @@
 
   .action-bar-btn span {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list-item-card,
+  .item-name,
+  .item-favicon,
+  .classification-btn,
+  .action-bar-btn,
+  .action-bar-btn i,
+  .control-btn {
+    transition-duration: 0.01ms !important;
   }
 }

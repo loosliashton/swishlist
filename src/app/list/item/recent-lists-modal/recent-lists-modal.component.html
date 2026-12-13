@@ -5,15 +5,17 @@
     </div>
   </mat-dialog-content>
 } @else if (needsAuth) {
-  <h2 mat-dialog-title>
+  <h2 mat-dialog-title animate.enter="swish-fade-in">
     <span class="dialog-title-inner">
       <i class="fa-solid fa-right-to-bracket"></i>
       <span>Sign In Required</span>
     </span>
   </h2>
   <mat-dialog-content class="dialog-content">
-    <p class="dialog-subtitle">Sign in to add items to your own lists.</p>
-    <div class="sign-in-row">
+    <p class="dialog-subtitle" animate.enter="swish-fade-in">
+      Sign in to add items to your own lists.
+    </p>
+    <div class="sign-in-row" animate.enter="swish-fade-in">
       <button
         mat-flat-button
         color="primary"
@@ -27,7 +29,7 @@
     </div>
   </mat-dialog-content>
 } @else if (recentListItems.length) {
-  <h2 mat-dialog-title>
+  <h2 mat-dialog-title animate.enter="swish-fade-in">
     <span class="dialog-title-inner">
       <i class="fa-solid fa-clock-rotate-left"></i>
       <span>{{ this.title }}</span>
@@ -37,6 +39,10 @@
     <div class="lists" [ngClass]="{ disabled: copyLoading }">
       @for (item of recentListItems; track item.list.id) {
         <app-recent-list
+          animate.enter="swish-enter-card"
+          animate.leave="swish-leave-collapse"
+          [style.--enter-base]="'30ms'"
+          [style.--stagger-i]="$index < 8 ? $index : 8"
           [list]="item.list"
           [creator]="item.creator?.name || 'Unknown User'"
           (listClicked)="selectList(item.list, item.creator)"
@@ -45,24 +51,28 @@
     </div>
   </mat-dialog-content>
 } @else if (isNavigateMode) {
-  <h2 mat-dialog-title>
+  <h2 mat-dialog-title animate.enter="swish-fade-in">
     <span class="dialog-title-inner">
       <i class="fa-solid fa-clock-rotate-left"></i>
       <span>No Recent Lists</span>
     </span>
   </h2>
   <mat-dialog-content class="dialog-content">
-    <p>Lists that you've recently viewed will appear here.</p>
+    <p animate.enter="swish-fade-in">
+      Lists that you've recently viewed will appear here.
+    </p>
   </mat-dialog-content>
 } @else {
-  <h2 mat-dialog-title>
+  <h2 mat-dialog-title animate.enter="swish-fade-in">
     <span class="dialog-title-inner">
       <i class="fa-solid fa-list-ul"></i>
       <span>No Owned Lists</span>
     </span>
   </h2>
   <mat-dialog-content class="dialog-content">
-    <p>Create a list in My Lists before adding items to it.</p>
+    <p animate.enter="swish-fade-in">
+      Create a list in My Lists before adding items to it.
+    </p>
   </mat-dialog-content>
 }
 <mat-dialog-actions align="end" class="dialog-actions">

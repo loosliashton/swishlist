@@ -19,6 +19,7 @@ export class GiftSwapComponent {
   participants: string[] = [];
   pairs: GiftSwapPair[] = [];
   showResults: boolean = false;
+  shuffleSeq: number = 0;
   readonly canNativeShare: boolean =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
@@ -105,6 +106,7 @@ export class GiftSwapComponent {
     }
 
     this.pairs = this.createSingleCyclePairs(this.participants);
+    this.shuffleSeq++;
     this.showResults = true;
   }
 

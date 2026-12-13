@@ -1,6 +1,7 @@
 .home-logo {
   height: 3rem;
   filter: var(--theme-logo-filter);
+  transition: filter 250ms ease;
 }
 
 .auth-actions {
@@ -49,6 +50,7 @@
   font-size: 16px;
   font-weight: 500;
   color: var(--theme-greeting-color);
+  transition: color 250ms ease;
 }
 
 .quick-actions-row {
@@ -111,11 +113,17 @@
   gap: 6px;
   cursor: pointer;
   color: #555;
-  transition: color 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    color 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 120ms ease;
 }
 
 .tab-btn:hover {
   color: #000;
+}
+
+.tab-btn:active {
+  transform: scale(0.94);
 }
 
 .tab-btn i {
@@ -130,6 +138,10 @@
 
 .tab-btn.active {
   color: var(--theme-tab-active-color);
+}
+
+.tab-btn.active i {
+  animation: swish-pop 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dashboard-columns {
@@ -178,6 +190,7 @@
   margin-bottom: 14px;
   padding: 0 4px 10px 4px;
   border-bottom: 1.5px solid var(--theme-header-divider);
+  transition: border-color 250ms ease;
   box-sizing: border-box;
 }
 
@@ -192,6 +205,7 @@
   letter-spacing: -0.02em;
   line-height: 1.2;
   color: var(--theme-title-color);
+  transition: color 250ms ease;
 }
 
 .column-title-icon {
@@ -205,6 +219,9 @@
   font-size: 13px;
   background-color: var(--theme-header-icon-bg);
   color: var(--theme-header-icon-color);
+  transition:
+    background-color 250ms ease,
+    color 250ms ease;
 }
 
 .empty-column-text {
@@ -212,6 +229,7 @@
   color: var(--theme-muted-text);
   margin: 12px 0;
   font-size: 15px;
+  transition: color 250ms ease;
 }
 
 @media (min-width: 992px) {
@@ -253,6 +271,7 @@
   margin: 10px;
   text-align: center;
   color: var(--theme-explain-text);
+  transition: color 250ms ease;
 }
 
 .lists {
@@ -393,7 +412,7 @@
   padding-top: env(safe-area-inset-top, 0px);
   display: flex;
   flex-direction: column;
-  background: var(--theme-bg);
+  background-color: transparent;
 }
 
 .home-container::before {
@@ -402,7 +421,7 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--theme-bg);
+  background-color: transparent;
 }
 
 .home-container .spinner {
@@ -433,4 +452,21 @@
 
 .footer-link:hover {
   text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-btn.active i {
+    animation: none;
+  }
+
+  .home-logo,
+  .greeting-text,
+  .column-header,
+  .column-title,
+  .column-title-icon,
+  .empty-column-text,
+  .explain-text,
+  .tab-btn {
+    transition-duration: 0.01ms !important;
+  }
 }

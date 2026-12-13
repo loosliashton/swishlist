@@ -1,6 +1,6 @@
 import { NgModule, provideZoneChangeDetection, isDevMode } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { RouterModule, Routes } from '@angular/router';
+import { RouterModule, Routes, provideRouter } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { AppComponent } from './app.component';
@@ -67,7 +67,7 @@ const routes: Routes = [
   ],
   imports: [
     BrowserModule,
-    RouterModule.forRoot(routes),
+    RouterModule,
     FormsModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -93,7 +93,7 @@ const routes: Routes = [
       registrationStrategy: 'registerWhenStable:30000',
     }),
   ],
-  providers: [provideZoneChangeDetection()],
+  providers: [provideZoneChangeDetection(), provideRouter(routes)],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

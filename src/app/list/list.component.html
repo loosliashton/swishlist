@@ -1,8 +1,23 @@
-<h4 class="center pad-top">{{ creator?.name }}</h4>
+<h4
+  class="center pad-top"
+  animate.enter="swish-list-enter"
+  [style.--enter-delay]="'0ms'"
+>
+  {{ creator?.name }}
+</h4>
 @if (!editing) {
-  <h1 class="center header pad-top">{{ list?.name }}</h1>
+  <h1
+    class="center header pad-top"
+    [animate.enter]="animateInteractions ? 'swish-fade-in' : 'swish-list-enter'"
+    [style.--enter-delay]="'0ms'"
+  >
+    {{ list?.name }}
+  </h1>
 } @else {
-  <div class="center header pad-top edit-header-fields">
+  <div
+    class="center header pad-top edit-header-fields"
+    [animate.enter]="animateInteractions ? 'swish-fade-in' : ''"
+  >
     <mat-form-field>
       <input matInput type="text" [(ngModel)]="list!.name" />
     </mat-form-field>
@@ -27,7 +42,12 @@
   </div>
 }
 @if (showLastModified) {
-  <p class="center last-modified-notice" [attr.title]="lastModifiedTooltip">
+  <p
+    class="center last-modified-notice"
+    animate.enter="swish-list-enter"
+    [style.--enter-delay]="'25ms'"
+    [attr.title]="lastModifiedTooltip"
+  >
     <i class="fa-regular fa-clock" aria-hidden="true"></i>
     <span>{{ lastModifiedText }}</span>
   </p>
@@ -38,11 +58,16 @@
   </div>
 } @else {
   <div class="list-body">
-    <div class="center pad-top buttons-row">
+    <div
+      class="center pad-top buttons-row"
+      animate.enter="swish-list-enter"
+      [style.--enter-delay]="'35ms'"
+    >
       @if (!editing) {
         <button
           type="button"
           class="swish-pill-btn blue-clickable top-button"
+          [animate.enter]="animateInteractions ? 'swish-fade-in' : ''"
           (click)="openShareModal()"
         >
           <i class="fa-solid fa-share fa-md black-icon"></i>
@@ -54,6 +79,7 @@
           <button
             type="button"
             class="swish-pill-btn blue-clickable top-button"
+            [animate.enter]="animateInteractions ? 'swish-fade-in' : ''"
             (click)="editList()"
           >
             <i class="fa-solid fa-edit fa-md black-icon"></i>
@@ -63,6 +89,7 @@
           <button
             type="button"
             class="swish-pill-btn blue-clickable top-button"
+            [animate.enter]="animateInteractions ? 'swish-fade-in' : ''"
             (click)="cancelEditListLoading ? null : editList()"
           >
             @if (cancelEditListLoading) {
@@ -79,6 +106,7 @@
           <button
             type="button"
             class="swish-pill-btn blue-clickable top-button"
+            [animate.enter]="animateInteractions ? 'swish-fade-in' : ''"
             (click)="saveListLoading ? null : saveList()"
           >
             @if (saveListLoading) {
@@ -101,10 +129,16 @@
           (click)="toggleSaveList()"
         >
           @if (isListSaved) {
-            <i class="fa-solid fa-check fa-lg black-icon"></i>
+            <i
+              class="fa-solid fa-check fa-lg black-icon"
+              [animate.enter]="animateInteractions ? 'swish-pop' : ''"
+            ></i>
             <span>Saved</span>
           } @else {
-            <i class="fa-solid fa-plus fa-lg black-icon"></i>
+            <i
+              class="fa-solid fa-plus fa-lg black-icon"
+              [animate.enter]="animateInteractions ? 'swish-pop' : ''"
+            ></i>
             <span>Add to Saved Lists</span>
           }
         </button>
@@ -121,9 +155,15 @@
       }
     </div>
     @if (isGiftList && (isOwner || list?.ideas)) {
-      <div class="ideas">
+      <div
+        class="ideas"
+        animate.enter="swish-list-enter"
+        [style.--enter-delay]="'55ms'"
+      >
         @if (!editing) {
-          <mat-accordion>
+          <mat-accordion
+            [animate.enter]="animateInteractions ? 'swish-fade-in' : ''"
+          >
             <mat-expansion-panel>
               <mat-expansion-panel-header>
                 <mat-panel-title>Stuff I Like</mat-panel-title>
@@ -136,7 +176,9 @@
             </mat-expansion-panel>
           </mat-accordion>
         } @else if (isOwner) {
-          <mat-form-field>
+          <mat-form-field
+            [animate.enter]="animateInteractions ? 'swish-fade-in' : ''"
+          >
             <mat-label>General, less-specific ideas of things I like</mat-label>
             <textarea
               matInput
@@ -152,6 +194,8 @@
       <div class="list" [ngClass]="{ disabled: saveListLoading }">
         <div
           class="list-items-container"
+          animate.enter="swish-list-enter"
+          [style.--enter-delay]="'60ms'"
           cdkDropList
           cdkDropListLockAxis="y"
           [cdkDropListDisabled]="!isOwner || !editing || saveListLoading"
@@ -160,6 +204,10 @@
           @for (item of list?.items; track item; let i = $index) {
             <div
               class="list-item-card"
+              animate.enter="swish-enter-card"
+              animate.leave="swish-leave-collapse"
+              [style.--enter-base]="animateInteractions ? '0ms' : '65ms'"
+              [style.--stagger-i]="animateInteractions ? 0 : (i < 8 ? i : 8)"
               cdkDrag
               [cdkDragDisabled]="!isOwner || !editing || saveListLoading"
               [ngClass]="{
@@ -198,6 +246,7 @@
                       type="button"
                       class="swish-icon-btn action-btn edit"
                       aria-label="Edit item"
+                      [animate.enter]="animateInteractions ? 'swish-pop' : ''"
                       (click)="editItem(item); $event.stopPropagation()"
                     >
                       <i class="fa-solid fa-pen"></i>
@@ -206,6 +255,7 @@
                       type="button"
                       class="swish-icon-btn action-btn delete"
                       aria-label="Delete item"
+                      [animate.enter]="animateInteractions ? 'swish-pop' : ''"
                       (click)="deleteItem(i); $event.stopPropagation()"
                     >
                       <i class="fa-solid fa-trash"></i>
@@ -214,6 +264,7 @@
                     <i
                       class="fa-solid fa-grip-vertical drag-handle"
                       aria-hidden="true"
+                      [animate.enter]="animateInteractions ? 'swish-pop' : ''"
                     ></i>
                   }
                 </div>
@@ -230,7 +281,13 @@
 
     @if (controlsToShow(); as controls) {
       @if (controls.length) {
-        <div class="combined-actions">
+        <div
+          class="combined-actions"
+          [animate.enter]="
+            animateInteractions ? 'swish-fade-in' : 'swish-list-enter'
+          "
+          [style.--enter-delay]="animateInteractions ? '0ms' : '100ms'"
+        >
           @if (controls.includes("add")) {
             <button
               class="action-bar-btn"
@@ -260,7 +317,7 @@
   </div>
 }
 
-<div class="floating-control">
+<div class="floating-control" animate.enter="swish-bar-enter">
   <button type="button" class="control-btn" routerLink="/">
     <i class="fa-solid fa-house"></i>
     <span>Home</span>
