@@ -23,6 +23,7 @@ import { GiftSwapComponent } from './gift-swap/gift-swap.component';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { RecentListsModalComponent } from '../list/item/recent-lists-modal/recent-lists-modal.component';
 import { RecentListsModalFunctionality } from '../list/item/recent-lists-modal/recent-lists-modal-functionality.enum';
+import { countItemsAddedSince } from 'src/utils/list-updates';
 
 type HomeTab = 'my' | 'saved' | 'recent';
 
@@ -64,6 +65,9 @@ export class HomeComponent implements OnInit, OnDestroy {
   myLists: List[] = [];
   savedListItems: { list: List; creator: User | null }[] = [];
   recentListItems: { list: List; creator: User | null }[] = [];
+  newItemCounts: Record<string, number> = {};
+  savedNewItemsCount: number = 0;
+  recentNewItemsCount: number = 0;
   loading: boolean = false;
   userListsLoading: boolean = false;
   currentUser: User | null = null;
@@ -128,7 +132,11 @@ export class HomeComponent implements OnInit, OnDestroy {
           prevUser?.savedLists !== user?.savedLists;
         if (userListsChanged) {
           this.loadUserLists(user);
-        } else if (user && prevUser?.recentLists !== user.recentLists) {
+        } else if (
+          user &&
+          (prevUser?.recentLists !== user.recentLists ||
+            prevUser?.savedListLastViewed !== user.savedListLastViewed)
+        ) {
           this.reorderLoadedUserLists(user);
         }
         if (
@@ -405,10 +413,54 @@ export class HomeComponent implements OnInit, OnDestroy {
     return (list.type ?? 'gift') === 'gift';
   }
 
+  getNewItemCount(list: List): number {
+    return list.id ? (this.newItemCounts[list.id] ?? 0) : 0;
+  }
+
+  formatTabBadge(count: number): string {
+    return count > 99 ? '99+' : String(count);
+  }
+
+  private updateNewItemCounts() {
+    const counts: Record<string, number> = {};
+    let savedTotal = 0;
+    let recentTotal = 0;
+
+    for (const { list } of this.savedListItems) {
+      if (!list.id || this.isOwnList(list)) continue;
+      const lastViewed = this.firebase.getListLastViewed(
+        list.id,
+        this.currentUser,
+      );
+      const count = countItemsAddedSince(list.items, lastViewed);
+      counts[list.id] = count;
+      savedTotal += count;
+    }
+
+    for (const { list } of this.visibleRecentListItems) {
+      if (!list.id || this.isOwnList(list)) continue;
+      let count = counts[list.id];
+      if (count === undefined) {
+        const lastViewed = this.firebase.getListLastViewed(
+          list.id,
+          this.currentUser,
+        );
+        count = countItemsAddedSince(list.items, lastViewed);
+        counts[list.id] = count;
+      }
+      recentTotal += count;
+    }
+
+    this.newItemCounts = counts;
+    this.savedNewItemsCount = savedTotal;
+    this.recentNewItemsCount = recentTotal;
+  }
+
   private async loadUserLists(user: User | null) {
     if (!user) {
       this.myLists = [];
       this.savedListItems = [];
+      this.updateNewItemCounts();
       this.userListsLoading = false;
       this.cdr.detectChanges();
       return;
@@ -425,6 +477,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (cachedMyLists && cachedSavedLists) {
       this.myLists = cachedMyLists;
       this.savedListItems = cachedSavedLists;
+      this.updateNewItemCounts();
       this.userListsLoading = false;
       this.cdr.detectChanges();
     } else {
@@ -443,6 +496,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       ]);
       this.myLists = lists;
       this.savedListItems = savedListsData;
+      this.updateNewItemCounts();
     } catch (error) {
       console.error('Error loading user lists:', error);
     } finally {
@@ -473,6 +527,7 @@ export class HomeComponent implements OnInit, OnDestroy {
           (savedRank.get(b.list.id ?? '') ?? Number.MAX_SAFE_INTEGER),
       );
     }
+    this.updateNewItemCounts();
     this.cdr.detectChanges();
   }
 
@@ -504,6 +559,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       .filter((id) => !ownedIds.has(id));
     if (!sortedIds.length) {
       this.recentListItems = [];
+      this.updateNewItemCounts();
       this.loading = false;
       this.cdr.detectChanges();
       return;
@@ -513,6 +569,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     const cachedRecent = this.firebase.getCachedListsWithCreators(topIds);
     if (cachedRecent) {
       this.recentListItems = cachedRecent;
+      this.updateNewItemCounts();
       this.loading = false;
       this.cdr.detectChanges();
     } else {
@@ -526,6 +583,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         return;
       }
       this.recentListItems = items;
+      this.updateNewItemCounts();
       const foundIds = new Set(items.map((item) => item.list.id));
       const missingIds = topIds.filter((id) => !foundIds.has(id));
       if (missingIds.length) {
@@ -628,6 +686,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.recentListItems = this.recentListItems.filter(
       (item) => item.list.id !== list.id,
     );
+    this.updateNewItemCounts();
     const refreshed = await this.firebase.refreshCurrentUser();
     await this.loadUserLists(refreshed);
   }
@@ -677,6 +736,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.recentListItems = this.recentListItems.filter(
       (item) => item.list.id !== list.id,
     );
+    this.updateNewItemCounts();
 
     if (list.id) {
       void this.firebase.removeRecentList(list.id);

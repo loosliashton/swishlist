@@ -83,8 +83,12 @@ export class AddItemComponent {
           details: this.details,
           camelUrl: keepaUrl,
           affiliateUrl: affiliateUrl,
+          addedAt: new Date().toISOString(),
         };
-        this.list.items?.push(newItem);
+        if (!this.list.items) {
+          this.list.items = [];
+        }
+        this.list.items.push(newItem);
       }
 
       this.dialogRef.close(true);

@@ -155,6 +155,9 @@ export class FirebaseService {
       this.userCache.set(user.id, {
         ...user,
         ...(user.recentLists ? { recentLists: { ...user.recentLists } } : {}),
+        ...(user.savedListLastViewed
+          ? { savedListLastViewed: { ...user.savedListLastViewed } }
+          : {}),
         ...(user.spoilerChoices
           ? { spoilerChoices: { ...user.spoilerChoices } }
           : {}),
@@ -632,26 +635,121 @@ export class FirebaseService {
   }
 
   async addToSavedLists(user: User, list: List): Promise<void> {
-    if (user.savedLists?.includes(list.id!) || user.lists?.includes(list.id!))
+    const listId = list.id;
+    if (
+      !listId ||
+      user.savedLists?.includes(listId) ||
+      user.lists?.includes(listId)
+    )
       return;
-    const updatedSavedLists = [...(user.savedLists ?? []), list.id!];
+    const updatedSavedLists = [...(user.savedLists ?? []), listId];
+    const viewedTimestamp =
+      this.getListLastViewed(listId, user) ?? new Date().toISOString();
+    const updatedSavedLastViewed = {
+      ...(user.savedListLastViewed ?? {}),
+      [listId]: viewedTimestamp,
+    };
     const userDocRef = doc(db, this.USERS_COL, user.id!);
-    await updateDoc(userDocRef, {
-      savedLists: updatedSavedLists,
-    });
+    await updateDoc(
+      userDocRef,
+      'savedLists',
+      updatedSavedLists,
+      new FieldPath('savedListLastViewed', listId),
+      viewedTimestamp,
+    );
     user.savedLists = updatedSavedLists;
-    this.patchCurrentUser(user.id!, { savedLists: updatedSavedLists });
+    user.savedListLastViewed = updatedSavedLastViewed;
+    this.patchCurrentUser(user.id!, {
+      savedLists: updatedSavedLists,
+      savedListLastViewed: updatedSavedLastViewed,
+    });
   }
 
   async removeFromSavedLists(user: User, list: List): Promise<void> {
-    if (!user.savedLists?.includes(list.id!)) return;
-    const updatedSavedLists = user.savedLists.filter((id) => id !== list.id);
+    const listId = list.id;
+    if (!listId || !user.savedLists?.includes(listId)) return;
+    const updatedSavedLists = user.savedLists.filter((id) => id !== listId);
     const userDocRef = doc(db, this.USERS_COL, user.id!);
-    await updateDoc(userDocRef, {
-      savedLists: updatedSavedLists,
-    });
-    user.savedLists = updatedSavedLists;
-    this.patchCurrentUser(user.id!, { savedLists: updatedSavedLists });
+    if (user.savedListLastViewed && listId in user.savedListLastViewed) {
+      const updatedSavedLastViewed = { ...user.savedListLastViewed };
+      delete updatedSavedLastViewed[listId];
+      await updateDoc(
+        userDocRef,
+        'savedLists',
+        updatedSavedLists,
+        new FieldPath('savedListLastViewed', listId),
+        deleteField(),
+      );
+      user.savedLists = updatedSavedLists;
+      user.savedListLastViewed = updatedSavedLastViewed;
+      this.patchCurrentUser(user.id!, {
+        savedLists: updatedSavedLists,
+        savedListLastViewed: updatedSavedLastViewed,
+      });
+    } else {
+      await updateDoc(userDocRef, {
+        savedLists: updatedSavedLists,
+      });
+      user.savedLists = updatedSavedLists;
+      this.patchCurrentUser(user.id!, { savedLists: updatedSavedLists });
+    }
+  }
+
+  getListLastViewed(listId: string, user?: User | null): string | null {
+    if (!listId) return null;
+    const activeUser = user !== undefined ? user : this.currentUser;
+    const localTs = this.storageService.getRecentLists()[listId];
+    const localValid =
+      typeof localTs === 'string' && !Number.isNaN(Date.parse(localTs))
+        ? localTs
+        : null;
+
+    if (!activeUser) {
+      return localValid;
+    }
+
+    const candidates = [
+      activeUser.recentLists?.[listId],
+      activeUser.savedListLastViewed?.[listId],
+      localValid,
+    ];
+    let bestTs: string | null = null;
+    let bestMs = -1;
+    for (const candidate of candidates) {
+      if (typeof candidate !== 'string') continue;
+      const ms = Date.parse(candidate);
+      if (!Number.isNaN(ms) && ms > bestMs) {
+        bestMs = ms;
+        bestTs = candidate;
+      }
+    }
+    return bestTs;
+  }
+
+  mergeSavedListLastViewed(
+    savedLists: string[] | undefined,
+    accountSavedLastViewed: { [id: string]: string } | undefined,
+    incomingTimestamps: { [id: string]: string } | undefined,
+  ): { merged: { [id: string]: string }; changed: boolean } {
+    const savedSet = new Set(savedLists ?? []);
+    const existing = accountSavedLastViewed ?? {};
+    const merged: { [id: string]: string } = { ...existing };
+    let changed = false;
+
+    for (const [id, incomingTs] of Object.entries(incomingTimestamps ?? {})) {
+      if (!savedSet.has(id) || typeof incomingTs !== 'string') continue;
+      const incomingMs = Date.parse(incomingTs);
+      if (Number.isNaN(incomingMs)) continue;
+      const existingTs = merged[id];
+      const existingMs =
+        typeof existingTs === 'string' ? Date.parse(existingTs) : NaN;
+      if (Number.isNaN(existingMs) || incomingMs > existingMs) {
+        merged[id] = incomingTs;
+        changed = true;
+      }
+    }
+
+    return { merged, changed };
   }
 
   pruneRecentLists(recentLists: { [id: string]: string }): {
@@ -706,18 +804,38 @@ export class FirebaseService {
       return user;
     }
 
-    const { merged, changed } = this.mergeRecentLists(
-      user.recentLists,
-      localRecent,
-    );
+    const { merged: mergedRecent, changed: recentChanged } =
+      this.mergeRecentLists(user.recentLists, localRecent);
+    const { merged: mergedSavedLastViewed, changed: savedChanged } =
+      this.mergeSavedListLastViewed(
+        user.savedLists,
+        user.savedListLastViewed,
+        localRecent,
+      );
 
     try {
-      if (changed) {
+      if (recentChanged || savedChanged) {
         const userDocRef = doc(db, this.USERS_COL, user.id);
-        await updateDoc(userDocRef, { recentLists: merged });
+        const updates: Partial<User> = {};
+        if (recentChanged) {
+          updates.recentLists = mergedRecent;
+        }
+        if (savedChanged) {
+          updates.savedListLastViewed = mergedSavedLastViewed;
+        }
+        await updateDoc(userDocRef, updates);
       }
       this.storageService.clearRecentLists();
-      const updatedUser = changed ? { ...user, recentLists: merged } : user;
+      const updatedUser =
+        recentChanged || savedChanged
+          ? {
+              ...user,
+              ...(recentChanged ? { recentLists: mergedRecent } : {}),
+              ...(savedChanged
+                ? { savedListLastViewed: mergedSavedLastViewed }
+                : {}),
+            }
+          : user;
       this.cacheUser(updatedUser);
       return updatedUser;
     } catch (error) {
@@ -775,7 +893,35 @@ export class FirebaseService {
     const nextMap = { ...(user.recentLists ?? {}), [listId]: timestamp };
     const { pruned, droppedIds } = this.pruneRecentLists(nextMap);
 
-    this.patchCurrentUser(user.id, { recentLists: pruned });
+    const savedIds = new Set(user.savedLists ?? []);
+    const nextSavedLastViewed = { ...(user.savedListLastViewed ?? {}) };
+    const savedFieldUpdates: [string, string][] = [];
+
+    if (savedIds.has(listId)) {
+      nextSavedLastViewed[listId] = timestamp;
+      savedFieldUpdates.push([listId, timestamp]);
+    }
+    for (const droppedId of droppedIds) {
+      if (!savedIds.has(droppedId)) continue;
+      const droppedTs = nextMap[droppedId];
+      const droppedMs =
+        typeof droppedTs === 'string' ? Date.parse(droppedTs) : NaN;
+      if (Number.isNaN(droppedMs)) continue;
+      const existingTs = nextSavedLastViewed[droppedId];
+      const existingMs =
+        typeof existingTs === 'string' ? Date.parse(existingTs) : NaN;
+      if (Number.isNaN(existingMs) || droppedMs > existingMs) {
+        nextSavedLastViewed[droppedId] = droppedTs;
+        savedFieldUpdates.push([droppedId, droppedTs]);
+      }
+    }
+
+    this.patchCurrentUser(user.id, {
+      recentLists: pruned,
+      ...(savedFieldUpdates.length > 0
+        ? { savedListLastViewed: nextSavedLastViewed }
+        : {}),
+    });
 
     await this.enqueueRecentListsWrite(async () => {
       try {
@@ -783,6 +929,12 @@ export class FirebaseService {
         const extraArgs: unknown[] = [];
         for (const droppedId of droppedIds) {
           extraArgs.push(new FieldPath('recentLists', droppedId), deleteField());
+        }
+        for (const [savedId, savedTs] of savedFieldUpdates) {
+          extraArgs.push(
+            new FieldPath('savedListLastViewed', savedId),
+            savedTs,
+          );
         }
         await updateDoc(
           userDocRef,
@@ -814,11 +966,33 @@ export class FirebaseService {
     const idsToDelete = uniqueIds.filter((id) => id in user.recentLists!);
     if (!idsToDelete.length) return;
 
+    const savedIds = new Set(user.savedLists ?? []);
+    const nextSavedLastViewed = { ...(user.savedListLastViewed ?? {}) };
+    const savedFieldUpdates: [string, string][] = [];
+
     const updated = { ...user.recentLists };
     for (const id of idsToDelete) {
+      if (savedIds.has(id)) {
+        const ts = updated[id];
+        const tsMs = typeof ts === 'string' ? Date.parse(ts) : NaN;
+        if (!Number.isNaN(tsMs)) {
+          const existingTs = nextSavedLastViewed[id];
+          const existingMs =
+            typeof existingTs === 'string' ? Date.parse(existingTs) : NaN;
+          if (Number.isNaN(existingMs) || tsMs > existingMs) {
+            nextSavedLastViewed[id] = ts;
+            savedFieldUpdates.push([id, ts]);
+          }
+        }
+      }
       delete updated[id];
     }
-    this.patchCurrentUser(user.id, { recentLists: updated });
+    this.patchCurrentUser(user.id, {
+      recentLists: updated,
+      ...(savedFieldUpdates.length > 0
+        ? { savedListLastViewed: nextSavedLastViewed }
+        : {}),
+    });
 
     await this.enqueueRecentListsWrite(async () => {
       try {
@@ -827,6 +1001,12 @@ export class FirebaseService {
         const extraArgs: unknown[] = [];
         for (const id of restIds) {
           extraArgs.push(new FieldPath('recentLists', id), deleteField());
+        }
+        for (const [savedId, savedTs] of savedFieldUpdates) {
+          extraArgs.push(
+            new FieldPath('savedListLastViewed', savedId),
+            savedTs,
+          );
         }
         await updateDoc(
           userDocRef,

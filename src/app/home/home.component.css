@@ -136,6 +136,31 @@
   line-height: 1.1;
 }
 
+.tab-btn .tab-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.tab-btn .tab-badge {
+  position: absolute;
+  top: -6px;
+  right: -12px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: var(--theme-new-badge-bg);
+  color: var(--theme-new-badge-color);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
 .tab-btn.active {
   color: var(--theme-tab-active-color);
 }

@@ -1,10 +1,10 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, ParamMap } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 
 import { ListComponent } from './list.component';
 import { FirebaseService } from '../../services/firebase.service';
@@ -15,6 +15,7 @@ describe('ListComponent', () => {
   let component: ListComponent;
   let fixture: ComponentFixture<ListComponent>;
   let currentUserSubject: BehaviorSubject<User | null>;
+  let paramMapSubject: BehaviorSubject<ParamMap>;
   let firebaseSpy: jasmine.SpyObj<FirebaseService>;
   let dialogSpy: jasmine.SpyObj<MatDialog>;
   let snackbarSpy: jasmine.SpyObj<MatSnackBar>;
@@ -53,6 +54,7 @@ describe('ListComponent', () => {
 
   beforeEach(async () => {
     currentUserSubject = new BehaviorSubject<User | null>(null);
+    paramMapSubject = new BehaviorSubject<ParamMap>(convertToParamMap({}));
     firebaseSpy = jasmine.createSpyObj(
       'FirebaseService',
       [
@@ -68,10 +70,12 @@ describe('ListComponent', () => {
         'hasSpoilerChoice',
         'getSpoilerChoice',
         'removeSpoilerChoice',
+        'getListLastViewed',
       ],
       {
         currentUser$: currentUserSubject.asObservable(),
         currentUser: null,
+        isAuthReady: true,
       },
     );
     firebaseSpy.waitForAuthReady.and.resolveTo(null);
@@ -83,6 +87,7 @@ describe('ListComponent', () => {
     firebaseSpy.hasSpoilerChoice.and.returnValue(true);
     firebaseSpy.getSpoilerChoice.and.returnValue(true);
     firebaseSpy.removeSpoilerChoice.and.resolveTo();
+    firebaseSpy.getListLastViewed.and.returnValue(null);
 
     dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
     snackbarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
@@ -93,7 +98,7 @@ describe('ListComponent', () => {
       providers: [
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(convertToParamMap({})) },
+          useValue: { paramMap: paramMapSubject.asObservable() },
         },
         { provide: FirebaseService, useValue: firebaseSpy },
         { provide: MatDialog, useValue: dialogSpy },
@@ -143,6 +148,7 @@ describe('ListComponent', () => {
     });
 
     it('should hide last-modified message when viewing your own list', () => {
+      currentUserSubject.next(ownerUser);
       component.currentUser = ownerUser;
       component.list = createList();
       component.loading = false;
@@ -326,6 +332,170 @@ describe('ListComponent', () => {
       expect(
         fixture.nativeElement.querySelector('img.item-favicon'),
       ).toBeNull();
+    });
+  });
+
+  describe('items added since last viewed', () => {
+    it('should show singular notice, card accent, and New pill for non-owners when 1 new item was added', () => {
+      fixture.detectChanges();
+      currentUserSubject.next(otherUser);
+      component.previousLastViewed = '2026-12-10T00:00:00.000Z';
+      component.list = createList({
+        items: [
+          {
+            name: 'Older Item',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-09T00:00:00.000Z',
+          },
+          {
+            name: 'Legacy Item',
+            url: '',
+            purchased: false,
+            details: '',
+          },
+          {
+            name: 'Brand New Item',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-11T00:00:00.000Z',
+          },
+        ],
+      });
+      component.loading = false;
+      fixture.detectChanges();
+
+      const notice: HTMLElement | null =
+        fixture.nativeElement.querySelector('.new-items-notice');
+      expect(notice).toBeTruthy();
+      expect(notice!.textContent).toContain('1 item added since last viewed');
+
+      const cards: NodeListOf<HTMLElement> =
+        fixture.nativeElement.querySelectorAll('.list-item-card');
+      expect(cards[0].classList.contains('newly-added')).toBeFalse();
+      expect(cards[0].querySelector('.new-item-pill')).toBeNull();
+      expect(cards[1].classList.contains('newly-added')).toBeFalse();
+      expect(cards[1].querySelector('.new-item-pill')).toBeNull();
+      expect(cards[2].classList.contains('newly-added')).toBeTrue();
+      expect(cards[2].querySelector('.new-item-pill')?.textContent?.trim()).toBe(
+        'New',
+      );
+    });
+
+    it('should show plural notice when multiple new items were added', () => {
+      fixture.detectChanges();
+      currentUserSubject.next(otherUser);
+      component.previousLastViewed = '2026-12-10T00:00:00.000Z';
+      component.list = createList({
+        items: [
+          {
+            name: 'New 1',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-11T00:00:00.000Z',
+          },
+          {
+            name: 'New 2',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-12T00:00:00.000Z',
+          },
+        ],
+      });
+      component.loading = false;
+      fixture.detectChanges();
+
+      const notice: HTMLElement | null =
+        fixture.nativeElement.querySelector('.new-items-notice');
+      expect(notice).toBeTruthy();
+      expect(notice!.textContent).toContain('2 items added since last viewed');
+      expect(
+        fixture.nativeElement.querySelectorAll('.list-item-card.newly-added')
+          .length,
+      ).toBe(2);
+    });
+
+    it('should hide notice and highlights for the list owner and on first visit', () => {
+      fixture.detectChanges();
+      currentUserSubject.next(ownerUser);
+      component.previousLastViewed = '2026-12-10T00:00:00.000Z';
+      component.list = createList({
+        items: [
+          {
+            name: 'New Item',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-12T00:00:00.000Z',
+          },
+        ],
+      });
+      component.loading = false;
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector('.new-items-notice'),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector('.list-item-card.newly-added'),
+      ).toBeNull();
+      expect(fixture.nativeElement.querySelector('.new-item-pill')).toBeNull();
+
+      currentUserSubject.next(otherUser);
+      component.previousLastViewed = null;
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector('.new-items-notice'),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector('.list-item-card.newly-added'),
+      ).toBeNull();
+    });
+
+    it('should capture previousLastViewed before addRecentList updates it on route load', async () => {
+      let storedLastViewed = '2026-12-10T00:00:00.000Z';
+      const loadedList = createList({
+        items: [
+          {
+            name: 'Older',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-09T00:00:00.000Z',
+          },
+          {
+            name: 'Freshly Added',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-11T00:00:00.000Z',
+          },
+        ],
+      });
+      firebaseSpy.getList.and.resolveTo(loadedList);
+      firebaseSpy.getListLastViewed.and.callFake(() => storedLastViewed);
+      firebaseSpy.addRecentList.and.callFake(async () => {
+        storedLastViewed = '2026-12-15T00:00:00.000Z';
+      });
+
+      fixture.detectChanges();
+      paramMapSubject.next(convertToParamMap({ id: 'list-1' }));
+
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+
+      expect(component.previousLastViewed).toBe('2026-12-10T00:00:00.000Z');
+      expect(component.newItemsCount).toBe(1);
+      expect(storedLastViewed).toBe('2026-12-15T00:00:00.000Z');
+      expect(
+        fixture.nativeElement.querySelector('.new-items-notice')?.textContent,
+      ).toContain('1 item added since last viewed');
     });
   });
 });

@@ -45,6 +45,7 @@
           [style.--stagger-i]="$index < 8 ? $index : 8"
           [list]="item.list"
           [creator]="item.creator?.name || 'Unknown User'"
+          [newItemCount]="getNewItemCount(item.list)"
           (listClicked)="selectList(item.list, item.creator)"
         ></app-recent-list>
       }
