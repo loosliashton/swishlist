@@ -17,7 +17,7 @@ import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { RecentListsModalComponent } from './item/recent-lists-modal/recent-lists-modal.component';
 import { RecentListsModalFunctionality } from './item/recent-lists-modal/recent-lists-modal-functionality.enum';
 import { getItemFaviconUrl } from '../../utils/favicon';
-import { countItemsAddedSince, isItemAddedSince } from '../../utils/list-updates';
+import { isItemAddedSince } from '../../utils/list-updates';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
@@ -86,22 +86,6 @@ export class ListComponent implements OnInit, OnDestroy {
 
   get showLastModified(): boolean {
     return !this.loading && !this.isOwner && !!this.lastModifiedText;
-  }
-
-  get newItemsCount(): number {
-    if (this.loading || this.isOwner || !this.isListSaved) return 0;
-    return countItemsAddedSince(this.list?.items, this.previousLastViewed);
-  }
-
-  get showNewItemsNotice(): boolean {
-    return this.newItemsCount > 0;
-  }
-
-  get newItemsNoticeText(): string {
-    const count = this.newItemsCount;
-    return count === 1
-      ? '1 item added since last viewed'
-      : `${count} items added since last viewed`;
   }
 
   private getItemDismissKey(item: Item): string {

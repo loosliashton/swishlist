@@ -53,18 +53,6 @@
     <span>{{ lastModifiedText }}</span>
   </p>
 }
-@if (showNewItemsNotice) {
-  <div
-    class="center new-items-notice-row"
-    animate.enter="swish-list-enter"
-    [style.--enter-delay]="'30ms'"
-  >
-    <span class="new-items-notice">
-      <i class="fa-solid fa-circle-plus" aria-hidden="true"></i>
-      <span>{{ newItemsNoticeText }}</span>
-    </span>
-  </div>
-}
 @if (loading) {
   <div class="loading center pad-top">
     <div class="spinner center pad-top"></div>
