@@ -226,7 +226,6 @@
               [ngClass]="{
                 highlighted: (isGiftList ? spoilers : true) && item.purchased,
                 editing: editing,
-                'newly-added': isItemNew(item),
               }"
               (click)="editing ? null : openItemModal(item, i)"
             >

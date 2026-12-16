@@ -4,7 +4,7 @@ import { ActivatedRoute, convertToParamMap, ParamMap } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 
 import { ListComponent } from './list.component';
 import { FirebaseService } from '../../services/firebase.service';
@@ -345,7 +345,7 @@ describe('ListComponent', () => {
   });
 
   describe('items added since last viewed', () => {
-    it('should show singular notice, card accent, and New pill for a saved list when 1 new item was added', () => {
+    it('should show singular notice and New badge only (without tinted card class) for a saved list when 1 new item was added', () => {
       fixture.detectChanges();
       currentUserSubject.next(savedViewerUser);
       component.previousLastViewed = '2026-12-10T00:00:00.000Z';
@@ -380,20 +380,20 @@ describe('ListComponent', () => {
         fixture.nativeElement.querySelector('.new-items-notice');
       expect(notice).toBeTruthy();
       expect(notice!.textContent).toContain('1 item added since last viewed');
+      expect(
+        fixture.nativeElement.querySelector('.list-item-card.newly-added'),
+      ).toBeNull();
 
       const cards: NodeListOf<HTMLElement> =
         fixture.nativeElement.querySelectorAll('.list-item-card');
-      expect(cards[0].classList.contains('newly-added')).toBeFalse();
       expect(cards[0].querySelector('.new-item-pill')).toBeNull();
-      expect(cards[1].classList.contains('newly-added')).toBeFalse();
       expect(cards[1].querySelector('.new-item-pill')).toBeNull();
-      expect(cards[2].classList.contains('newly-added')).toBeTrue();
       expect(cards[2].querySelector('.new-item-pill')?.textContent?.trim()).toBe(
         'New',
       );
     });
 
-    it('should show plural notice for a saved list when multiple new items were added', () => {
+    it('should show plural notice and New badges when multiple new items were added', () => {
       fixture.detectChanges();
       currentUserSubject.next(savedViewerUser);
       component.previousLastViewed = '2026-12-10T00:00:00.000Z';
@@ -423,12 +423,55 @@ describe('ListComponent', () => {
       expect(notice).toBeTruthy();
       expect(notice!.textContent).toContain('2 items added since last viewed');
       expect(
-        fixture.nativeElement.querySelectorAll('.list-item-card.newly-added')
-          .length,
+        fixture.nativeElement.querySelectorAll('.new-item-pill').length,
       ).toBe(2);
     });
 
-    it('should hide notice and highlights for the list owner, unsaved lists, and first visit', () => {
+    it('should dismiss an item New badge when tapped while leaving other New badges visible', () => {
+      dialogSpy.open.and.returnValue({
+        afterClosed: () => of(false),
+      } as any);
+
+      fixture.detectChanges();
+      currentUserSubject.next(savedViewerUser);
+      component.previousLastViewed = '2026-12-10T00:00:00.000Z';
+      component.list = createList({
+        items: [
+          {
+            name: 'New 1',
+            url: '',
+            purchased: false,
+            details: 'First',
+            addedAt: '2026-12-11T00:00:00.000Z',
+          },
+          {
+            name: 'New 2',
+            url: '',
+            purchased: false,
+            details: 'Second',
+            addedAt: '2026-12-12T00:00:00.000Z',
+          },
+        ],
+      });
+      component.loading = false;
+      fixture.detectChanges();
+
+      const cards: NodeListOf<HTMLElement> =
+        fixture.nativeElement.querySelectorAll('.list-item-card');
+      expect(cards[0].querySelector('.new-item-pill')).toBeTruthy();
+      expect(cards[1].querySelector('.new-item-pill')).toBeTruthy();
+
+      cards[0].click();
+      fixture.detectChanges();
+
+      expect(dialogSpy.open).toHaveBeenCalled();
+      expect(cards[0].querySelector('.new-item-pill')).toBeNull();
+      expect(cards[1].querySelector('.new-item-pill')?.textContent?.trim()).toBe(
+        'New',
+      );
+    });
+
+    it('should hide notice and New badges for the list owner, unsaved lists, and first visit', () => {
       fixture.detectChanges();
       currentUserSubject.next(ownerUser);
       component.previousLastViewed = '2026-12-10T00:00:00.000Z';
@@ -449,9 +492,6 @@ describe('ListComponent', () => {
       expect(
         fixture.nativeElement.querySelector('.new-items-notice'),
       ).toBeNull();
-      expect(
-        fixture.nativeElement.querySelector('.list-item-card.newly-added'),
-      ).toBeNull();
       expect(fixture.nativeElement.querySelector('.new-item-pill')).toBeNull();
 
       // Signed-in non-owner who has NOT saved the list
@@ -461,9 +501,6 @@ describe('ListComponent', () => {
 
       expect(
         fixture.nativeElement.querySelector('.new-items-notice'),
-      ).toBeNull();
-      expect(
-        fixture.nativeElement.querySelector('.list-item-card.newly-added'),
       ).toBeNull();
       expect(fixture.nativeElement.querySelector('.new-item-pill')).toBeNull();
 
@@ -475,9 +512,7 @@ describe('ListComponent', () => {
       expect(
         fixture.nativeElement.querySelector('.new-items-notice'),
       ).toBeNull();
-      expect(
-        fixture.nativeElement.querySelector('.list-item-card.newly-added'),
-      ).toBeNull();
+      expect(fixture.nativeElement.querySelector('.new-item-pill')).toBeNull();
 
       // Saved viewer on first visit (previousLastViewed === null)
       currentUserSubject.next(savedViewerUser);
@@ -487,12 +522,10 @@ describe('ListComponent', () => {
       expect(
         fixture.nativeElement.querySelector('.new-items-notice'),
       ).toBeNull();
-      expect(
-        fixture.nativeElement.querySelector('.list-item-card.newly-added'),
-      ).toBeNull();
+      expect(fixture.nativeElement.querySelector('.new-item-pill')).toBeNull();
     });
 
-    it('should capture previousLastViewed before addRecentList updates it on route load for saved lists', async () => {
+    it('should capture previousLastViewed before addRecentList updates it on route load and clear badges when navigating back to the list', async () => {
       let storedLastViewed = '2026-12-10T00:00:00.000Z';
       const loadedList = createList({
         items: [
@@ -512,7 +545,14 @@ describe('ListComponent', () => {
           },
         ],
       });
-      firebaseSpy.getList.and.resolveTo(loadedList);
+      const otherList = createList({
+        id: 'other-list',
+        name: 'Other List',
+        items: [],
+      });
+      firebaseSpy.getList.and.callFake(async (id: string) =>
+        id === 'other-list' ? otherList : loadedList,
+      );
       firebaseSpy.getListLastViewed.and.callFake(() => storedLastViewed);
       firebaseSpy.addRecentList.and.callFake(async () => {
         storedLastViewed = '2026-12-15T00:00:00.000Z';
@@ -532,6 +572,26 @@ describe('ListComponent', () => {
       expect(
         fixture.nativeElement.querySelector('.new-items-notice')?.textContent,
       ).toContain('1 item added since last viewed');
+      expect(
+        fixture.nativeElement.querySelectorAll('.new-item-pill').length,
+      ).toBe(1);
+
+      // Navigate away to another list and then back to list-1
+      paramMapSubject.next(convertToParamMap({ id: 'other-list' }));
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      paramMapSubject.next(convertToParamMap({ id: 'list-1' }));
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+
+      expect(component.previousLastViewed).toBe('2026-12-15T00:00:00.000Z');
+      expect(component.newItemsCount).toBe(0);
+      expect(
+        fixture.nativeElement.querySelector('.new-items-notice'),
+      ).toBeNull();
+      expect(fixture.nativeElement.querySelector('.new-item-pill')).toBeNull();
     });
 
     it('should not compute previousLastViewed or show highlights on route load for an unsaved list', async () => {
@@ -562,9 +622,7 @@ describe('ListComponent', () => {
       expect(
         fixture.nativeElement.querySelector('.new-items-notice'),
       ).toBeNull();
-      expect(
-        fixture.nativeElement.querySelector('.list-item-card.newly-added'),
-      ).toBeNull();
+      expect(fixture.nativeElement.querySelector('.new-item-pill')).toBeNull();
     });
   });
 });

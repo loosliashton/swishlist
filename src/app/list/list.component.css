@@ -73,15 +73,6 @@
   background-color: #f9f9f9;
 }
 
-.list-item-card.newly-added {
-  background-color: var(--brand-surface-soft);
-  box-shadow: inset 3px 0 0 var(--brand-primary);
-}
-
-.list-item-card.newly-added:hover {
-  background-color: var(--brand-surface);
-}
-
 .new-item-pill {
   flex-shrink: 0;
   margin-left: 10px;

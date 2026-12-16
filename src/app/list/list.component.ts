@@ -40,6 +40,7 @@ export class ListComponent implements OnInit, OnDestroy {
   animateInteractions: boolean = false;
   listViewSeq: number = 0;
   previousLastViewed: string | null = null;
+  private dismissedNewItemKeys = new Set<string>();
   readonly itemLeaveAnimation = (): string =>
     this.animateInteractions ? 'swish-leave-collapse' : '';
   private loadedListId: string | null = null;
@@ -103,11 +104,16 @@ export class ListComponent implements OnInit, OnDestroy {
       : `${count} items added since last viewed`;
   }
 
+  private getItemDismissKey(item: Item): string {
+    return `${item.addedAt ?? ''}\0${item.name}\0${item.url}\0${item.details}`;
+  }
+
   isItemNew(item: Item): boolean {
     return (
       !this.loading &&
       !this.isOwner &&
       this.isListSaved &&
+      !this.dismissedNewItemKeys.has(this.getItemDismissKey(item)) &&
       isItemAddedSince(item, this.previousLastViewed)
     );
   }
@@ -185,6 +191,7 @@ export class ListComponent implements OnInit, OnDestroy {
         this.editing = false;
         this.animateInteractions = false;
         this.previousLastViewed = null;
+        this.dismissedNewItemKeys.clear();
         const id = params.get('id');
         if (!id) return;
 
@@ -497,6 +504,9 @@ export class ListComponent implements OnInit, OnDestroy {
   }
 
   openItemModal(item: Item, itemIndex?: number) {
+    if (this.isItemNew(item)) {
+      this.dismissedNewItemKeys.add(this.getItemDismissKey(item));
+    }
     const dialogRef = this.dialog.open(ItemComponent, {
       data: {
         item: item,
