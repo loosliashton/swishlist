@@ -16,7 +16,6 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { AddItemComponent } from '../../add-item/add-item.component';
 import { RecentListsModalFunctionality } from './recent-lists-modal-functionality.enum';
 import { User } from 'src/models/user';
-import { countItemsAddedSince } from 'src/utils/list-updates';
 
 @Component({
   selector: 'app-recent-lists-modal',
@@ -26,7 +25,6 @@ import { countItemsAddedSince } from 'src/utils/list-updates';
 })
 export class RecentListsModalComponent implements OnInit {
   recentListItems: { list: List; creator: User | null }[] = [];
-  newItemCounts: Record<string, number> = {};
   loading: boolean = false;
   copyLoading: boolean = false;
   needsAuth: boolean = false;
@@ -36,7 +34,6 @@ export class RecentListsModalComponent implements OnInit {
   item: Item | null = null;
   title: string;
   currentListId: string | null = null;
-  private activeUser: User | null = null;
 
   constructor(
     private router: Router,
@@ -72,60 +69,23 @@ export class RecentListsModalComponent implements OnInit {
     return this.functionality === RecentListsModalFunctionality.NavigateToList;
   }
 
-  getNewItemCount(list: List): number {
-    return list.id ? (this.newItemCounts[list.id] ?? 0) : 0;
-  }
-
-  private isOwnList(list: List): boolean {
-    if (!this.activeUser) {
-      return false;
-    }
-    if (this.activeUser.id && list.creatorID === this.activeUser.id) {
-      return true;
-    }
-    if (this.activeUser.uid && list.creatorUid === this.activeUser.uid) {
-      return true;
-    }
-    return !!(list.id && this.activeUser.lists?.includes(list.id));
-  }
-
-  private updateNewItemCounts(): void {
-    if (!this.isNavigateMode) {
-      this.newItemCounts = {};
-      return;
-    }
-    const counts: Record<string, number> = {};
-    for (const { list } of this.recentListItems) {
-      if (!list.id || this.isOwnList(list)) continue;
-      const lastViewed = this.firebase.getListLastViewed(
-        list.id,
-        this.activeUser,
-      );
-      counts[list.id] = countItemsAddedSince(list.items, lastViewed);
-    }
-    this.newItemCounts = counts;
-  }
-
   async ngOnInit() {
     this.needsAuth = false;
 
     if (this.firebase.isAuthReady) {
       const cachedUser = this.firebase.currentUser;
       if (this.isNavigateMode) {
-        this.activeUser = cachedUser;
         const sortedIds = this.firebase
           .getSortedRecentListIds(cachedUser)
           .filter((id) => id !== this.currentListId);
         if (!sortedIds.length) {
           this.recentListItems = [];
-          this.updateNewItemCounts();
           this.loading = false;
         } else {
           const topIds = sortedIds.slice(0, 10);
           const cachedItems = this.firebase.getCachedListsWithCreators(topIds);
           if (cachedItems) {
             this.recentListItems = cachedItems;
-            this.updateNewItemCounts();
             this.loading = false;
           } else {
             this.loading = true;
@@ -162,14 +122,12 @@ export class RecentListsModalComponent implements OnInit {
           console.error('Error refreshing user for recent lists:', error);
         }
       }
-      this.activeUser = activeUser;
 
       const sortedIds = this.firebase
         .getSortedRecentListIds(activeUser)
         .filter((id) => id !== this.currentListId);
       if (!sortedIds.length) {
         this.recentListItems = [];
-        this.updateNewItemCounts();
         this.loading = false;
         return;
       }
@@ -177,7 +135,6 @@ export class RecentListsModalComponent implements OnInit {
       const topIds = sortedIds.slice(0, 10);
       const items = await this.firebase.getListsWithCreators(topIds);
       this.recentListItems = items;
-      this.updateNewItemCounts();
 
       const foundIds = new Set(items.map((item) => item.list.id));
       const missingIds = topIds.filter((id) => !foundIds.has(id));

@@ -88,7 +88,7 @@ export class ListComponent implements OnInit, OnDestroy {
   }
 
   get newItemsCount(): number {
-    if (this.loading || this.isOwner) return 0;
+    if (this.loading || this.isOwner || !this.isListSaved) return 0;
     return countItemsAddedSince(this.list?.items, this.previousLastViewed);
   }
 
@@ -107,6 +107,7 @@ export class ListComponent implements OnInit, OnDestroy {
     return (
       !this.loading &&
       !this.isOwner &&
+      this.isListSaved &&
       isItemAddedSince(item, this.previousLastViewed)
     );
   }
@@ -175,6 +176,9 @@ export class ListComponent implements OnInit, OnDestroy {
         } else if (this.list?.id && this.isGiftList) {
           this.userHasSavedSetting = this.checkIfUserHasSavedSpoilerSetting();
         }
+        if (this.list && !this.isListSaved) {
+          this.previousLastViewed = null;
+        }
         this.cdr.detectChanges();
       }),
       this.route.paramMap.subscribe(async (params) => {
@@ -222,9 +226,10 @@ export class ListComponent implements OnInit, OnDestroy {
               this.maybePromptSignInForNoSpoilers();
             }
             this.titleService.setTitle(`${this.creator?.name}'s List`);
-            this.previousLastViewed = this.isOwner
-              ? null
-              : this.firebase.getListLastViewed(id, this.currentUser);
+            this.previousLastViewed =
+              !this.isOwner && this.isListSaved
+                ? this.firebase.getListLastViewed(id, this.currentUser)
+                : null;
             void this.firebase.addRecentList(id);
             this.loading = false;
             this.enableInteractionsAfterPaint();
@@ -251,9 +256,10 @@ export class ListComponent implements OnInit, OnDestroy {
         // Update the page name
         this.titleService.setTitle(`${this.creator?.name}'s List`);
 
-        this.previousLastViewed = this.isOwner
-          ? null
-          : this.firebase.getListLastViewed(id, this.currentUser);
+        this.previousLastViewed =
+          !this.isOwner && this.isListSaved
+            ? this.firebase.getListLastViewed(id, this.currentUser)
+            : null;
         void this.firebase.addRecentList(id);
         await this.manageSpoilerSettings(id);
 

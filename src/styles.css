@@ -207,8 +207,6 @@ body.fall-theme {
   --theme-surface: var(--brand-surface);
   --theme-surface-hover: var(--brand-surface-hover);
   --theme-surface-accent: gray;
-  --theme-new-badge-bg: var(--brand-primary);
-  --theme-new-badge-color: #ffffff;
 }
 
 .disabled {

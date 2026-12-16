@@ -103,7 +103,7 @@ describe('HomeComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should compute and render new item badges for Saved and Recent lists but never My Lists', async () => {
+  it('should compute and render new item badges only for Saved Lists, never My Lists or Recent Lists', async () => {
     const alice: User = {
       id: 'alice',
       name: 'Alice',
@@ -197,7 +197,12 @@ describe('HomeComponent', () => {
         ];
       }
       if (ids.includes('recent-1')) {
-        return [{ list: recentList, creator: { id: 'carol', name: 'Carol', email: 'c@example.com' } }];
+        return [
+          {
+            list: recentList,
+            creator: { id: 'carol', name: 'Carol', email: 'c@example.com' },
+          },
+        ];
       }
       return [];
     });
@@ -215,30 +220,25 @@ describe('HomeComponent', () => {
     expect(component.getNewItemCount(myList)).toBe(0);
     expect(component.getNewItemCount(savedListOne)).toBe(2);
     expect(component.getNewItemCount(savedListTwo)).toBe(0);
-    expect(component.getNewItemCount(recentList)).toBe(1);
+    expect(component.getNewItemCount(recentList)).toBe(0);
     expect(component.savedNewItemsCount).toBe(2);
-    expect(component.recentNewItemsCount).toBe(1);
 
     const columns: NodeListOf<HTMLElement> =
       fixture.nativeElement.querySelectorAll('.dashboard-column');
     expect(columns.length).toBe(3);
     expect(columns[0].querySelector('.new-items-badge')).toBeNull();
-    expect(columns[1].querySelector('.new-items-badge')?.textContent?.trim()).toBe(
-      '+2 new',
-    );
-    expect(columns[2].querySelector('.new-items-badge')?.textContent?.trim()).toBe(
-      '+1 new',
-    );
+    expect(
+      columns[1].querySelector('.new-items-badge')?.textContent?.trim(),
+    ).toBe('+2 new');
+    expect(columns[2].querySelector('.new-items-badge')).toBeNull();
 
     const tabBadges: NodeListOf<HTMLElement> =
       fixture.nativeElement.querySelectorAll('.tab-badge');
-    expect(Array.from(tabBadges).map((b) => b.textContent?.trim())).toEqual([
-      '2',
-      '1',
-    ]);
+    expect(tabBadges.length).toBe(1);
+    expect(tabBadges[0].textContent?.trim()).toBe('2');
   });
 
-  it('should compute badges for signed-out Recent Lists and cap tab badges at 99+', async () => {
+  it('should not render badges for signed-out Recent Lists and should cap Saved Lists tab badge at 99+', async () => {
     const manyNewItems = Array.from({ length: 105 }, (_, i) => ({
       name: `Item ${i}`,
       url: '',
@@ -255,7 +255,10 @@ describe('HomeComponent', () => {
 
     firebaseSpy.getSortedRecentListIds.and.returnValue(['recent-signed-out']);
     firebaseSpy.getListsWithCreators.and.resolveTo([
-      { list: recentList, creator: { id: 'bob', name: 'Bob', email: 'b@example.com' } },
+      {
+        list: recentList,
+        creator: { id: 'bob', name: 'Bob', email: 'b@example.com' },
+      },
     ]);
     firebaseSpy.getListLastViewed.and.returnValue('2026-12-10T00:00:00.000Z');
 
@@ -266,11 +269,47 @@ describe('HomeComponent', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
 
-    expect(component.getNewItemCount(recentList)).toBe(105);
-    expect(component.recentNewItemsCount).toBe(105);
+    expect(component.getNewItemCount(recentList)).toBe(0);
+    expect(component.savedNewItemsCount).toBe(0);
+    expect(fixture.nativeElement.querySelector('.new-items-badge')).toBeNull();
+
+    const alice: User = {
+      id: 'alice',
+      name: 'Alice',
+      email: 'alice@example.com',
+      lists: [],
+      savedLists: ['saved-huge'],
+      savedListLastViewed: { 'saved-huge': '2026-12-10T00:00:00.000Z' },
+    };
+    const hugeSavedList: List = {
+      id: 'saved-huge',
+      name: 'Huge Saved List',
+      creatorID: 'bob',
+      items: manyNewItems,
+    };
+    firebaseSpy.getListsWithCreators.and.resolveTo([
+      {
+        list: hugeSavedList,
+        creator: { id: 'bob', name: 'Bob', email: 'b@example.com' },
+      },
+    ]);
+
+    currentUserSubject.next(alice);
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    expect(component.getNewItemCount(hugeSavedList)).toBe(105);
+    expect(component.savedNewItemsCount).toBe(105);
     expect(component.formatTabBadge(105)).toBe('99+');
-    const cardBadge = fixture.nativeElement.querySelector('.new-items-badge');
-    expect(cardBadge?.textContent?.trim()).toBe('+105 new');
+    expect(
+      fixture.nativeElement.querySelector('.tab-badge')?.textContent?.trim(),
+    ).toBe('99+');
+    expect(
+      fixture.nativeElement
+        .querySelector('.new-items-badge')
+        ?.textContent?.trim(),
+    ).toBe('+105 new');
   });
 
   it('should clear Saved Lists badges when savedListLastViewed advances past new items', async () => {

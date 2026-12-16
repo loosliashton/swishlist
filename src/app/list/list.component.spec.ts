@@ -33,6 +33,11 @@ describe('ListComponent', () => {
     email: 'bob@example.com',
   };
 
+  const savedViewerUser: User = {
+    ...otherUser,
+    savedLists: ['list-1'],
+  };
+
   function createList(overrides: Partial<List> = {}): List {
     return {
       id: 'list-1',
@@ -78,6 +83,10 @@ describe('ListComponent', () => {
         isAuthReady: true,
       },
     );
+    (
+      Object.getOwnPropertyDescriptor(firebaseSpy, 'currentUser')!
+        .get as jasmine.Spy
+    ).and.callFake(() => currentUserSubject.value);
     firebaseSpy.waitForAuthReady.and.resolveTo(null);
     firebaseSpy.getList.and.resolveTo(null);
     firebaseSpy.getUserById.and.resolveTo(ownerUser);
@@ -336,9 +345,9 @@ describe('ListComponent', () => {
   });
 
   describe('items added since last viewed', () => {
-    it('should show singular notice, card accent, and New pill for non-owners when 1 new item was added', () => {
+    it('should show singular notice, card accent, and New pill for a saved list when 1 new item was added', () => {
       fixture.detectChanges();
-      currentUserSubject.next(otherUser);
+      currentUserSubject.next(savedViewerUser);
       component.previousLastViewed = '2026-12-10T00:00:00.000Z';
       component.list = createList({
         items: [
@@ -384,9 +393,9 @@ describe('ListComponent', () => {
       );
     });
 
-    it('should show plural notice when multiple new items were added', () => {
+    it('should show plural notice for a saved list when multiple new items were added', () => {
       fixture.detectChanges();
-      currentUserSubject.next(otherUser);
+      currentUserSubject.next(savedViewerUser);
       component.previousLastViewed = '2026-12-10T00:00:00.000Z';
       component.list = createList({
         items: [
@@ -419,7 +428,7 @@ describe('ListComponent', () => {
       ).toBe(2);
     });
 
-    it('should hide notice and highlights for the list owner and on first visit', () => {
+    it('should hide notice and highlights for the list owner, unsaved lists, and first visit', () => {
       fixture.detectChanges();
       currentUserSubject.next(ownerUser);
       component.previousLastViewed = '2026-12-10T00:00:00.000Z';
@@ -445,7 +454,33 @@ describe('ListComponent', () => {
       ).toBeNull();
       expect(fixture.nativeElement.querySelector('.new-item-pill')).toBeNull();
 
+      // Signed-in non-owner who has NOT saved the list
       currentUserSubject.next(otherUser);
+      component.previousLastViewed = '2026-12-10T00:00:00.000Z';
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector('.new-items-notice'),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector('.list-item-card.newly-added'),
+      ).toBeNull();
+      expect(fixture.nativeElement.querySelector('.new-item-pill')).toBeNull();
+
+      // Signed-out viewer
+      currentUserSubject.next(null);
+      component.previousLastViewed = '2026-12-10T00:00:00.000Z';
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector('.new-items-notice'),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector('.list-item-card.newly-added'),
+      ).toBeNull();
+
+      // Saved viewer on first visit (previousLastViewed === null)
+      currentUserSubject.next(savedViewerUser);
       component.previousLastViewed = null;
       fixture.detectChanges();
 
@@ -457,7 +492,7 @@ describe('ListComponent', () => {
       ).toBeNull();
     });
 
-    it('should capture previousLastViewed before addRecentList updates it on route load', async () => {
+    it('should capture previousLastViewed before addRecentList updates it on route load for saved lists', async () => {
       let storedLastViewed = '2026-12-10T00:00:00.000Z';
       const loadedList = createList({
         items: [
@@ -483,6 +518,7 @@ describe('ListComponent', () => {
         storedLastViewed = '2026-12-15T00:00:00.000Z';
       });
 
+      currentUserSubject.next(savedViewerUser);
       fixture.detectChanges();
       paramMapSubject.next(convertToParamMap({ id: 'list-1' }));
 
@@ -496,6 +532,39 @@ describe('ListComponent', () => {
       expect(
         fixture.nativeElement.querySelector('.new-items-notice')?.textContent,
       ).toContain('1 item added since last viewed');
+    });
+
+    it('should not compute previousLastViewed or show highlights on route load for an unsaved list', async () => {
+      const loadedList = createList({
+        items: [
+          {
+            name: 'Freshly Added',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-11T00:00:00.000Z',
+          },
+        ],
+      });
+      firebaseSpy.getList.and.resolveTo(loadedList);
+      firebaseSpy.getListLastViewed.and.returnValue('2026-12-10T00:00:00.000Z');
+
+      currentUserSubject.next(otherUser);
+      fixture.detectChanges();
+      paramMapSubject.next(convertToParamMap({ id: 'list-1' }));
+
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+
+      expect(component.previousLastViewed).toBeNull();
+      expect(component.newItemsCount).toBe(0);
+      expect(
+        fixture.nativeElement.querySelector('.new-items-notice'),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector('.list-item-card.newly-added'),
+      ).toBeNull();
     });
   });
 });
