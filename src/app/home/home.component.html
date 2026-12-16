@@ -161,7 +161,17 @@
           [class.active]="activeTab === 'saved'"
           (click)="setActiveTab('saved')"
         >
-          <i class="fa-solid fa-bookmark"></i>
+          <span class="tab-icon-wrap">
+            <i class="fa-solid fa-bookmark"></i>
+            @if (savedNewItemsCount > 0) {
+              <span
+                class="tab-badge"
+                [attr.aria-label]="
+                  savedNewItemsCount + ' new items in Saved Lists'
+                "
+              >{{ formatTabBadge(savedNewItemsCount) }}</span>
+            }
+          </span>
           <span>Saved Lists</span>
         </button>
         <button
@@ -267,6 +277,7 @@
                 [style.--stagger-i]="$index < 6 ? $index : 6"
                 [list]="item.list"
                 [creator]="item.creator?.name || 'Unknown User'"
+                [newItemCount]="getNewItemCount(item.list)"
                 [showDeleteButton]="true"
                 (listClicked)="navigateToList($event, item.creator)"
                 (deleteClicked)="unsaveList($event.list, $event.event)"

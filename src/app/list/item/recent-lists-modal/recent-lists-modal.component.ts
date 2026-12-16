@@ -219,8 +219,12 @@ export class RecentListsModalComponent implements OnInit {
         }
       });
     } else {
-      // Reset 'purchased' status for the new copy.
-      const itemCopy: Item = { ...this.item!, purchased: false };
+      // Reset 'purchased' status and addedAt for the new copy.
+      const itemCopy: Item = {
+        ...this.item!,
+        purchased: false,
+        addedAt: new Date().toISOString(),
+      };
       if (!list.items) list.items = [];
       list.items.push(itemCopy);
       await this.saveAndClose(list);

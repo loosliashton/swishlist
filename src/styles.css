@@ -35,6 +35,8 @@
   --theme-header-icon-color: var(--brand-primary-mid);
   --theme-spinner-track: rgba(0, 0, 0, 0.1);
   --theme-spinner-color: var(--brand-primary);
+  --theme-new-badge-bg: var(--brand-primary);
+  --theme-new-badge-color: #ffffff;
 }
 
 *,
@@ -166,6 +168,8 @@ html.christmas-theme {
   --theme-header-icon-color: #bfefff;
   --theme-spinner-track: rgba(191, 239, 255, 0.2);
   --theme-spinner-color: #bfefff;
+  --theme-new-badge-bg: #180036;
+  --theme-new-badge-color: #ffffff;
 }
 
 html.fall-theme {
@@ -187,6 +191,8 @@ html.fall-theme {
   --theme-header-icon-color: #f5a962;
   --theme-spinner-track: rgba(245, 169, 98, 0.22);
   --theme-spinner-color: #f5a962;
+  --theme-new-badge-bg: #4a2006;
+  --theme-new-badge-color: #fde2cc;
 }
 
 html.christmas-theme,

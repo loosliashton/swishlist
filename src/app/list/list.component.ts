@@ -17,6 +17,7 @@ import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { RecentListsModalComponent } from './item/recent-lists-modal/recent-lists-modal.component';
 import { RecentListsModalFunctionality } from './item/recent-lists-modal/recent-lists-modal-functionality.enum';
 import { getItemFaviconUrl } from '../../utils/favicon';
+import { isItemAddedSince } from '../../utils/list-updates';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
@@ -38,6 +39,8 @@ export class ListComponent implements OnInit, OnDestroy {
   userHasSavedSetting = false;
   animateInteractions: boolean = false;
   listViewSeq: number = 0;
+  previousLastViewed: string | null = null;
+  private dismissedNewItemKeys = new Set<string>();
   readonly itemLeaveAnimation = (): string =>
     this.animateInteractions ? 'swish-leave-collapse' : '';
   private loadedListId: string | null = null;
@@ -83,6 +86,20 @@ export class ListComponent implements OnInit, OnDestroy {
 
   get showLastModified(): boolean {
     return !this.loading && !this.isOwner && !!this.lastModifiedText;
+  }
+
+  private getItemDismissKey(item: Item): string {
+    return `${item.addedAt ?? ''}\0${item.name}\0${item.url}\0${item.details}`;
+  }
+
+  isItemNew(item: Item): boolean {
+    return (
+      !this.loading &&
+      !this.isOwner &&
+      this.isListSaved &&
+      !this.dismissedNewItemKeys.has(this.getItemDismissKey(item)) &&
+      isItemAddedSince(item, this.previousLastViewed)
+    );
   }
 
   get lastModifiedText(): string | null {
@@ -145,14 +162,20 @@ export class ListComponent implements OnInit, OnDestroy {
         if (this.list && this.isOwner) {
           this.spoilers = false;
           this.userHasSavedSetting = false;
+          this.previousLastViewed = null;
         } else if (this.list?.id && this.isGiftList) {
           this.userHasSavedSetting = this.checkIfUserHasSavedSpoilerSetting();
+        }
+        if (this.list && !this.isListSaved) {
+          this.previousLastViewed = null;
         }
         this.cdr.detectChanges();
       }),
       this.route.paramMap.subscribe(async (params) => {
         this.editing = false;
         this.animateInteractions = false;
+        this.previousLastViewed = null;
+        this.dismissedNewItemKeys.clear();
         const id = params.get('id');
         if (!id) return;
 
@@ -194,6 +217,10 @@ export class ListComponent implements OnInit, OnDestroy {
               this.maybePromptSignInForNoSpoilers();
             }
             this.titleService.setTitle(`${this.creator?.name}'s List`);
+            this.previousLastViewed =
+              !this.isOwner && this.isListSaved
+                ? this.firebase.getListLastViewed(id, this.currentUser)
+                : null;
             void this.firebase.addRecentList(id);
             this.loading = false;
             this.enableInteractionsAfterPaint();
@@ -220,6 +247,10 @@ export class ListComponent implements OnInit, OnDestroy {
         // Update the page name
         this.titleService.setTitle(`${this.creator?.name}'s List`);
 
+        this.previousLastViewed =
+          !this.isOwner && this.isListSaved
+            ? this.firebase.getListLastViewed(id, this.currentUser)
+            : null;
         void this.firebase.addRecentList(id);
         await this.manageSpoilerSettings(id);
 
@@ -457,6 +488,9 @@ export class ListComponent implements OnInit, OnDestroy {
   }
 
   openItemModal(item: Item, itemIndex?: number) {
+    if (this.isItemNew(item)) {
+      this.dismissedNewItemKeys.add(this.getItemDismissKey(item));
+    }
     const dialogRef = this.dialog.open(ItemComponent, {
       data: {
         item: item,

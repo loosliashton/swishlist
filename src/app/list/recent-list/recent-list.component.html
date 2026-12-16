@@ -10,10 +10,29 @@
       ><br />{{ creator }}
     </p>
     <div class="list-info accent">
-      <p>
-        {{ list.items?.length || 0 }}
-        {{ (list.items?.length || 0) === 1 ? "item" : "items" }}
-      </p>
+      <div class="list-counts">
+        <p>
+          {{ list.items?.length || 0 }}
+          {{ (list.items?.length || 0) === 1 ? "item" : "items" }}
+        </p>
+        @if (newItemCount > 0) {
+          <span
+            class="new-items-badge"
+            [attr.aria-label]="
+              newItemCount === 1
+                ? '1 item added since last viewed'
+                : newItemCount + ' items added since last viewed'
+            "
+            [attr.title]="
+              newItemCount === 1
+                ? '1 item added since last viewed'
+                : newItemCount + ' items added since last viewed'
+            "
+          >
+            +{{ newItemCount }} new
+          </span>
+        }
+      </div>
       @if (showDeleteButton) {
         <button
           type="button"

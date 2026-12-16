@@ -14,6 +14,7 @@ export class RecentListComponent {
   @Input() showDeleteButton: boolean = false;
   @Input() deleteIcon: 'xmark' | 'trash' = 'xmark';
   @Input() theme: string = '';
+  @Input() newItemCount: number = 0;
   @Output() listClicked = new EventEmitter<List>();
   @Output() deleteClicked = new EventEmitter<{
     list: List;

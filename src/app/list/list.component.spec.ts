@@ -1,6 +1,6 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, ParamMap } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -15,6 +15,7 @@ describe('ListComponent', () => {
   let component: ListComponent;
   let fixture: ComponentFixture<ListComponent>;
   let currentUserSubject: BehaviorSubject<User | null>;
+  let paramMapSubject: BehaviorSubject<ParamMap>;
   let firebaseSpy: jasmine.SpyObj<FirebaseService>;
   let dialogSpy: jasmine.SpyObj<MatDialog>;
   let snackbarSpy: jasmine.SpyObj<MatSnackBar>;
@@ -30,6 +31,11 @@ describe('ListComponent', () => {
     id: 'viewer-2',
     name: 'Bob',
     email: 'bob@example.com',
+  };
+
+  const savedViewerUser: User = {
+    ...otherUser,
+    savedLists: ['list-1'],
   };
 
   function createList(overrides: Partial<List> = {}): List {
@@ -53,6 +59,7 @@ describe('ListComponent', () => {
 
   beforeEach(async () => {
     currentUserSubject = new BehaviorSubject<User | null>(null);
+    paramMapSubject = new BehaviorSubject<ParamMap>(convertToParamMap({}));
     firebaseSpy = jasmine.createSpyObj(
       'FirebaseService',
       [
@@ -68,12 +75,18 @@ describe('ListComponent', () => {
         'hasSpoilerChoice',
         'getSpoilerChoice',
         'removeSpoilerChoice',
+        'getListLastViewed',
       ],
       {
         currentUser$: currentUserSubject.asObservable(),
         currentUser: null,
+        isAuthReady: true,
       },
     );
+    (
+      Object.getOwnPropertyDescriptor(firebaseSpy, 'currentUser')!
+        .get as jasmine.Spy
+    ).and.callFake(() => currentUserSubject.value);
     firebaseSpy.waitForAuthReady.and.resolveTo(null);
     firebaseSpy.getList.and.resolveTo(null);
     firebaseSpy.getUserById.and.resolveTo(ownerUser);
@@ -83,6 +96,7 @@ describe('ListComponent', () => {
     firebaseSpy.hasSpoilerChoice.and.returnValue(true);
     firebaseSpy.getSpoilerChoice.and.returnValue(true);
     firebaseSpy.removeSpoilerChoice.and.resolveTo();
+    firebaseSpy.getListLastViewed.and.returnValue(null);
 
     dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
     snackbarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
@@ -93,7 +107,7 @@ describe('ListComponent', () => {
       providers: [
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(convertToParamMap({})) },
+          useValue: { paramMap: paramMapSubject.asObservable() },
         },
         { provide: FirebaseService, useValue: firebaseSpy },
         { provide: MatDialog, useValue: dialogSpy },
@@ -143,6 +157,7 @@ describe('ListComponent', () => {
     });
 
     it('should hide last-modified message when viewing your own list', () => {
+      currentUserSubject.next(ownerUser);
       component.currentUser = ownerUser;
       component.list = createList();
       component.loading = false;
@@ -326,6 +341,268 @@ describe('ListComponent', () => {
       expect(
         fixture.nativeElement.querySelector('img.item-favicon'),
       ).toBeNull();
+    });
+  });
+
+  describe('items added since last viewed', () => {
+    it('should show New badge only (without header notice or tinted card class) for a saved list when 1 new item was added', () => {
+      fixture.detectChanges();
+      currentUserSubject.next(savedViewerUser);
+      component.previousLastViewed = '2026-12-10T00:00:00.000Z';
+      component.list = createList({
+        items: [
+          {
+            name: 'Older Item',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-09T00:00:00.000Z',
+          },
+          {
+            name: 'Legacy Item',
+            url: '',
+            purchased: false,
+            details: '',
+          },
+          {
+            name: 'Brand New Item',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-11T00:00:00.000Z',
+          },
+        ],
+      });
+      component.loading = false;
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector('.new-items-notice'),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector('.list-item-card.newly-added'),
+      ).toBeNull();
+
+      const cards: NodeListOf<HTMLElement> =
+        fixture.nativeElement.querySelectorAll('.list-item-card');
+      expect(cards[0].querySelector('.new-item-pill')).toBeNull();
+      expect(cards[1].querySelector('.new-item-pill')).toBeNull();
+      expect(cards[2].querySelector('.new-item-pill')?.textContent?.trim()).toBe(
+        'New',
+      );
+    });
+
+    it('should show New badges on all newly added items without a header notice', () => {
+      fixture.detectChanges();
+      currentUserSubject.next(savedViewerUser);
+      component.previousLastViewed = '2026-12-10T00:00:00.000Z';
+      component.list = createList({
+        items: [
+          {
+            name: 'New 1',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-11T00:00:00.000Z',
+          },
+          {
+            name: 'New 2',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-12T00:00:00.000Z',
+          },
+        ],
+      });
+      component.loading = false;
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector('.new-items-notice'),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelectorAll('.new-item-pill').length,
+      ).toBe(2);
+    });
+
+    it('should dismiss an item New badge when tapped while leaving other New badges visible', () => {
+      dialogSpy.open.and.returnValue({
+        afterClosed: () => of(false),
+      } as any);
+
+      fixture.detectChanges();
+      currentUserSubject.next(savedViewerUser);
+      component.previousLastViewed = '2026-12-10T00:00:00.000Z';
+      component.list = createList({
+        items: [
+          {
+            name: 'New 1',
+            url: '',
+            purchased: false,
+            details: 'First',
+            addedAt: '2026-12-11T00:00:00.000Z',
+          },
+          {
+            name: 'New 2',
+            url: '',
+            purchased: false,
+            details: 'Second',
+            addedAt: '2026-12-12T00:00:00.000Z',
+          },
+        ],
+      });
+      component.loading = false;
+      fixture.detectChanges();
+
+      const cards: NodeListOf<HTMLElement> =
+        fixture.nativeElement.querySelectorAll('.list-item-card');
+      expect(cards[0].querySelector('.new-item-pill')).toBeTruthy();
+      expect(cards[1].querySelector('.new-item-pill')).toBeTruthy();
+
+      cards[0].click();
+      fixture.detectChanges();
+
+      expect(dialogSpy.open).toHaveBeenCalled();
+      expect(cards[0].querySelector('.new-item-pill')).toBeNull();
+      expect(cards[1].querySelector('.new-item-pill')?.textContent?.trim()).toBe(
+        'New',
+      );
+    });
+
+    it('should hide New badges for the list owner, unsaved lists, and first visit', () => {
+      fixture.detectChanges();
+      currentUserSubject.next(ownerUser);
+      component.previousLastViewed = '2026-12-10T00:00:00.000Z';
+      component.list = createList({
+        items: [
+          {
+            name: 'New Item',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-12T00:00:00.000Z',
+          },
+        ],
+      });
+      component.loading = false;
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector('.new-items-notice'),
+      ).toBeNull();
+      expect(fixture.nativeElement.querySelector('.new-item-pill')).toBeNull();
+
+      // Signed-in non-owner who has NOT saved the list
+      currentUserSubject.next(otherUser);
+      component.previousLastViewed = '2026-12-10T00:00:00.000Z';
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.new-item-pill')).toBeNull();
+
+      // Signed-out viewer
+      currentUserSubject.next(null);
+      component.previousLastViewed = '2026-12-10T00:00:00.000Z';
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.new-item-pill')).toBeNull();
+
+      // Saved viewer on first visit (previousLastViewed === null)
+      currentUserSubject.next(savedViewerUser);
+      component.previousLastViewed = null;
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.new-item-pill')).toBeNull();
+    });
+
+    it('should capture previousLastViewed before addRecentList updates it on route load and clear badges when navigating back to the list', async () => {
+      let storedLastViewed = '2026-12-10T00:00:00.000Z';
+      const loadedList = createList({
+        items: [
+          {
+            name: 'Older',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-09T00:00:00.000Z',
+          },
+          {
+            name: 'Freshly Added',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-11T00:00:00.000Z',
+          },
+        ],
+      });
+      const otherList = createList({
+        id: 'other-list',
+        name: 'Other List',
+        items: [],
+      });
+      firebaseSpy.getList.and.callFake(async (id: string) =>
+        id === 'other-list' ? otherList : loadedList,
+      );
+      firebaseSpy.getListLastViewed.and.callFake(() => storedLastViewed);
+      firebaseSpy.addRecentList.and.callFake(async () => {
+        storedLastViewed = '2026-12-15T00:00:00.000Z';
+      });
+
+      currentUserSubject.next(savedViewerUser);
+      fixture.detectChanges();
+      paramMapSubject.next(convertToParamMap({ id: 'list-1' }));
+
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+
+      expect(component.previousLastViewed).toBe('2026-12-10T00:00:00.000Z');
+      expect(storedLastViewed).toBe('2026-12-15T00:00:00.000Z');
+      expect(
+        fixture.nativeElement.querySelector('.new-items-notice'),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelectorAll('.new-item-pill').length,
+      ).toBe(1);
+
+      // Navigate away to another list and then back to list-1
+      paramMapSubject.next(convertToParamMap({ id: 'other-list' }));
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      paramMapSubject.next(convertToParamMap({ id: 'list-1' }));
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+
+      expect(component.previousLastViewed).toBe('2026-12-15T00:00:00.000Z');
+      expect(fixture.nativeElement.querySelector('.new-item-pill')).toBeNull();
+    });
+
+    it('should not compute previousLastViewed or show New badges on route load for an unsaved list', async () => {
+      const loadedList = createList({
+        items: [
+          {
+            name: 'Freshly Added',
+            url: '',
+            purchased: false,
+            details: '',
+            addedAt: '2026-12-11T00:00:00.000Z',
+          },
+        ],
+      });
+      firebaseSpy.getList.and.resolveTo(loadedList);
+      firebaseSpy.getListLastViewed.and.returnValue('2026-12-10T00:00:00.000Z');
+
+      currentUserSubject.next(otherUser);
+      fixture.detectChanges();
+      paramMapSubject.next(convertToParamMap({ id: 'list-1' }));
+
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+
+      expect(component.previousLastViewed).toBeNull();
+      expect(fixture.nativeElement.querySelector('.new-item-pill')).toBeNull();
     });
   });
 });

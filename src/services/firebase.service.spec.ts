@@ -315,4 +315,101 @@ describe('FirebaseService', () => {
       ).toBeFalse();
     });
   });
+
+  describe('getListLastViewed', () => {
+    it('returns null when listId is empty or no valid timestamp exists', () => {
+      expect(service.getListLastViewed('', null)).toBeNull();
+      expect(service.getListLastViewed('missing-list', null)).toBeNull();
+
+      localStorage.setItem(
+        'recentLists',
+        JSON.stringify({ 'list-bad': 'not-a-date' }),
+      );
+      expect(service.getListLastViewed('list-bad', null)).toBeNull();
+    });
+
+    it('falls back to localStorage recentLists when signed out', () => {
+      localStorage.setItem(
+        'recentLists',
+        JSON.stringify({ 'list-1': '2026-12-01T10:00:00.000Z' }),
+      );
+
+      expect(service.getListLastViewed('list-1', null)).toBe(
+        '2026-12-01T10:00:00.000Z',
+      );
+    });
+
+    it('returns the latest valid timestamp across recentLists, savedListLastViewed, and localStorage', () => {
+      localStorage.setItem(
+        'recentLists',
+        JSON.stringify({ 'list-local-newest': '2026-12-12T00:00:00.000Z' }),
+      );
+      const user: User = {
+        id: 'u1',
+        name: 'Test User',
+        email: 'test@example.com',
+        savedLists: ['list-saved-only', 'list-local-newest', 'list-both'],
+        recentLists: {
+          'list-local-newest': '2026-12-05T00:00:00.000Z',
+          'list-both': '2026-12-10T00:00:00.000Z',
+        },
+        savedListLastViewed: {
+          'list-saved-only': '2026-12-03T00:00:00.000Z',
+          'list-local-newest': '2026-12-04T00:00:00.000Z',
+          'list-both': '2026-12-11T00:00:00.000Z',
+        },
+      };
+
+      expect(service.getListLastViewed('list-saved-only', user)).toBe(
+        '2026-12-03T00:00:00.000Z',
+      );
+      expect(service.getListLastViewed('list-local-newest', user)).toBe(
+        '2026-12-12T00:00:00.000Z',
+      );
+      expect(service.getListLastViewed('list-both', user)).toBe(
+        '2026-12-11T00:00:00.000Z',
+      );
+    });
+  });
+
+  describe('mergeSavedListLastViewed', () => {
+    it('updates only saved list IDs when incoming timestamps are newer', () => {
+      const { merged, changed } = service.mergeSavedListLastViewed(
+        ['saved-1', 'saved-2'],
+        {
+          'saved-1': '2026-12-05T00:00:00.000Z',
+          'saved-2': '2026-12-10T00:00:00.000Z',
+        },
+        {
+          'saved-1': '2026-12-08T00:00:00.000Z',
+          'saved-2': '2026-12-02T00:00:00.000Z',
+          'not-saved': '2026-12-12T00:00:00.000Z',
+          'bad-ts': 'invalid',
+        },
+      );
+
+      expect(changed).toBeTrue();
+      expect(merged).toEqual({
+        'saved-1': '2026-12-08T00:00:00.000Z',
+        'saved-2': '2026-12-10T00:00:00.000Z',
+      });
+    });
+
+    it('reports changed=false when no saved list timestamps are newer', () => {
+      const accountSaved = {
+        'saved-1': '2026-12-10T00:00:00.000Z',
+      };
+      const { merged, changed } = service.mergeSavedListLastViewed(
+        ['saved-1'],
+        accountSaved,
+        {
+          'saved-1': '2026-12-05T00:00:00.000Z',
+          'other-list': '2026-12-12T00:00:00.000Z',
+        },
+      );
+
+      expect(changed).toBeFalse();
+      expect(merged).toEqual(accountSaved);
+    });
+  });
 });

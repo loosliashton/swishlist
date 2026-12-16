@@ -5,4 +5,5 @@ export interface Item {
   affiliateUrl?: string | null;
   purchased: boolean;
   details: string;
+  addedAt?: string;
 }
